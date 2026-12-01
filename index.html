@@ -1130,6 +1130,155 @@
       color: var(--primary);
     }
 
+
+    .vit-mode-bar {
+      display: flex;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      gap: 4px;
+    }
+
+    .vit-mode-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .vit-mode-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .vit-grid-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .vit-bar-row {
+      margin-bottom: 12px;
+    }
+
+    .vit-bar-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .vit-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .vit-name-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .vit-pct-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .vit-source-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vit-source-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .vit-source-chip {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .vit-source-chip:hover {
+      border-color: var(--primary);
+    }
+
+
+    .served-check-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-right: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .served-check-btn.checked {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
+    }
+
+    .food-row-wrapper.served-locked {
+      border-left: 3px solid var(--primary);
+      background: rgba(16, 185, 129, 0.07);
+    }
+
+    body.light-theme .food-row-wrapper.served-locked {
+      background: rgba(5, 150, 105, 0.06);
+    }
+
+    .served-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
     .history-macros {
       font-size: 12px;
       color: var(--text-muted);
@@ -1282,6 +1431,45 @@
 
     <div id="taco-list"></div>
   </section>
+
+  <!-- VIEW 5: CONTROLE DE VITAMINAS -->
+  <section id="view-vitaminas" class="tab-view">
+    <div class="section-header">
+      <h2 class="section-title" id="vit-header-title">Controle de Vitaminas</h2>
+      <div style="display: flex; gap: 6px;">
+        <button class="btn-ghost" onclick="openVitDoseModal()">+ Dose / Supl.</button>
+        <button class="btn-primary" style="width: auto; padding: 6px 12px; font-size: 12px;" onclick="openVitConfigModal()">+ Vitamina / Metas</button>
+      </div>
+    </div>
+
+    <div class="vit-mode-bar">
+      <button type="button" class="vit-mode-btn active" id="vit-mode-ingested" onclick="setVitaminViewMode('ingested')">
+        ✅ Ingerido Hoje (Finalizadas)
+      </button>
+      <button type="button" class="vit-mode-btn" id="vit-mode-base" onclick="setVitaminViewMode('base')">
+        📋 Projeção do Plano Base
+      </button>
+    </div>
+
+    <div class="vit-grid-card" id="vit-summary-hero"></div>
+
+    <div class="vit-grid-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <span style="font-size: 13.5px; font-weight: 700;">Painel de Vitaminas Diárias</span>
+        <span style="font-size: 11px; color: var(--text-muted);" id="vit-basis-caption">Base: Refeições finalizadas hoje</span>
+      </div>
+      <div id="vit-bars-container"></div>
+    </div>
+
+    <div id="vit-doses-today-card" class="vit-grid-card" style="display: none;"></div>
+
+    <div class="section-header" style="margin-top: 18px;">
+      <h3 class="section-title">🥗 Sugestões de Fontes Naturais</h3>
+      <span style="font-size: 11px; color: var(--text-muted);">Toque para adicionar</span>
+    </div>
+    <div id="vit-suggestions-container"></div>
+  </section>
+
   <!-- VIEW 4: HISTÓRICO DE DIAS FINALIZADOS -->
   <section id="view-historico" class="tab-view">
     <div class="section-header">
@@ -1706,6 +1894,82 @@
   </div>
 </div>
 
+
+<!-- BOTTOM SHEET VIT-1: CADASTRAR / EDITAR VITAMINA E META DIÁRIA (RDA) -->
+<div class="modal-backdrop" id="vit-config-modal" onclick="closeModalOnBackdrop(event, 'vit-config-modal')">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title">💊 Cadastro e Metas de Vitaminas</h3>
+    <p class="sheet-subtitle">Ajuste as recomendações diárias (RDA) do perfil ou cadastre uma nova vitamina/micronutriente</p>
+
+    <div id="vit-catalog-list" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;"></div>
+
+    <div style="border-top: 1px solid var(--border); padding-top: 14px;">
+      <div style="font-size: 13px; font-weight: 700; margin-bottom: 10px;">Cadastrar Nova Vitamina / Micronutriente</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Nome (ex: Vitamina D3)</label>
+          <input type="text" class="form-input" id="new-vit-name" placeholder="Ex: Vitamina K2">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Unidade</label>
+          <select class="form-select" id="new-vit-unit">
+            <option value="mg">mg (miligramas)</option>
+            <option value="mcg">mcg (microgramas)</option>
+            <option value="UI">UI (Unidades Internacionais)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Meta Diária Recomendada</label>
+          <input type="number" step="0.1" class="form-input" id="new-vit-rda" placeholder="Ex: 100">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Principais Fontes (Texto)</label>
+          <input type="text" class="form-input" id="new-vit-sources" placeholder="Ex: Ovos, folhas verdes">
+        </div>
+      </div>
+      <button type="button" class="btn-primary" onclick="addCustomVitaminDef()">+ Adicionar ao Cadastro de Vitaminas</button>
+    </div>
+
+    <div class="sheet-actions" style="grid-template-columns: 1fr 1.5fr;">
+      <button class="btn-ghost" onclick="closeModal('vit-config-modal')">Fechar</button>
+      <button class="btn-primary" onclick="saveVitaminGoalsFromModal()">Salvar Metas</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM SHEET VIT-2: REGISTRAR DOSE / SUPLEMENTO VITAMÍNICO AVULSO HOJE -->
+<div class="modal-backdrop" id="vit-dose-modal" onclick="closeModalOnBackdrop(event, 'vit-dose-modal')">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title">💊 Registrar Dose / Suplemento Hoje</h3>
+    <p class="sheet-subtitle">Some uma cápsula, gota ou dose avulsa ao consumo de vitaminas de hoje</p>
+
+    <div class="form-group">
+      <label class="form-label">Vitamina</label>
+      <select class="form-select" id="vit-dose-select"></select>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">Quantidade ingerida</label>
+        <input type="number" step="0.1" class="form-input" id="vit-dose-amount" placeholder="Ex: 500">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descrição (opcional)</label>
+        <input type="text" class="form-input" id="vit-dose-label" placeholder="Ex: Cápsula Vit C">
+      </div>
+    </div>
+
+    <div class="sheet-actions">
+      <button class="btn-ghost" onclick="closeModal('vit-dose-modal')">Cancelar</button>
+      <button class="btn-primary" onclick="saveVitaminDose()">Registrar Dose</button>
+    </div>
+  </div>
+</div>
+
 <!-- BOTTOM SHEET 5: CONFIGURAÇÕES -->
 <div class="modal-backdrop" id="settings-modal" onclick="closeModalOnBackdrop(event, 'settings-modal')">
   <div class="bottom-sheet">
@@ -1739,6 +2003,10 @@
   <button class="nav-item" onclick="switchTab('taco', this)">
     <span class="nav-icon">🥗</span>
     <span>Tabela TACO</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('vitaminas', this)">
+    <span class="nav-icon">💊</span>
+    <span>Vitaminas</span>
   </button>
   <button class="nav-item" onclick="switchTab('historico', this)">
     <span class="nav-icon">🗂️</span>
@@ -6832,6 +7100,7 @@
         prescribedFoodId: it.foodId,
         prescribedGrams: it.grams,
         manualOverride: false,
+        servedLocked: false,
         autoAdjusted: false,
         intraAdjusted: false
       }))
@@ -7202,14 +7471,15 @@
     const badge = document.getElementById('cascade-status');
     const conflictBanner = document.getElementById('macro-conflict-banner');
 
-    // 1. Restaura para a prescrição base todos os itens que não foram editados manualmente nem são avulsos
+    // 1. Restaura para a prescrição base todos os itens que não foram editados manualmente, nem marcados como servidos (servedLocked), nem avulsos
     profile.dailyMeals.forEach(meal => {
       meal.items.forEach(it => {
-        if (!it.manualOverride && !it.isAvulso) {
+        const isLocked = Boolean(it.manualOverride || it.isAvulso || it.servedLocked);
+        if (!isLocked) {
           it.grams = it.prescribedGrams;
           it.autoAdjusted = false;
           it.intraAdjusted = false;
-        } else if (it.isAvulso && !it.manualOverride) {
+        } else {
           it.autoAdjusted = false;
           it.intraAdjusted = false;
         }
@@ -7231,7 +7501,7 @@
       let hasTriggerInMeal = false;
 
       meal.items.forEach(it => {
-        if (it.manualOverride || it.isAvulso) {
+        if (it.manualOverride || it.isAvulso || it.servedLocked) {
           const food = getFood(it.foodId);
           const grp = getIntraMealGroup(food.cat);
           const actual = calcItemMacros(it.foodId, it.grams);
@@ -7261,7 +7531,7 @@
       Object.keys(groupDelta).forEach(grp => {
         const delta = groupDelta[grp];
         const siblings = meal.items.filter(it =>
-          !it.manualOverride && !it.isAvulso && getIntraMealGroup(getFood(it.foodId).cat) === grp
+          !it.manualOverride && !it.isAvulso && !it.servedLocked && getIntraMealGroup(getFood(it.foodId).cat) === grp
         );
 
         if (siblings.length === 0) return;
@@ -7337,7 +7607,7 @@
 
     // Filtra apenas refeições pendentes que tenham pelo menos 1 item livre (não manualOverride e não isAvulso)
     const adjustablePendingMeals = pendingMeals.filter(m =>
-      m.items.some(it => !it.manualOverride && !it.isAvulso)
+      m.items.some(it => !it.manualOverride && !it.isAvulso && !it.servedLocked)
     );
 
     const targetMealsForCascade = (cascadeScopeMode === 'all_pending')
@@ -7351,7 +7621,7 @@
       let fixedPending = { kcal: 0, p: 0, c: 0, g: 0 };
       pendingMeals.forEach(m => {
         m.items.forEach(it => {
-          if (it.manualOverride || it.isAvulso) {
+          if (it.manualOverride || it.isAvulso || it.servedLocked) {
             const mac = calcItemMacros(it.foodId, it.grams);
             fixedPending.kcal += mac.kcal;
             fixedPending.p += mac.p;
@@ -7366,7 +7636,7 @@
       if (cascadeScopeMode !== 'all_pending') {
         adjustablePendingMeals.slice(1).forEach(m => {
           m.items.forEach(it => {
-            if (!it.manualOverride && !it.isAvulso) {
+            if (!it.manualOverride && !it.isAvulso && !it.servedLocked) {
               const mac = calcItemMacros(it.foodId, it.prescribedGrams || it.grams);
               laterAdjustablePrescribed.kcal += mac.kcal;
               laterAdjustablePrescribed.p += mac.p;
@@ -7386,7 +7656,7 @@
 
       targetMealsForCascade.forEach(m => {
         m.items.forEach(it => {
-          if (!it.manualOverride && !it.isAvulso) {
+          if (!it.manualOverride && !it.isAvulso && !it.servedLocked) {
             const grp = getIntraMealGroup(getFood(it.foodId).cat);
             if (grp === 'carb_energy') carbAdjustableItems.push(it);
             if (grp === 'protein_core') protAdjustableItems.push(it);
@@ -7824,7 +8094,9 @@
         mealTotals.g += m.g;
 
         let tagHtml = '';
-        if (it.foodId !== it.prescribedFoodId) {
+        if (it.servedLocked) {
+          tagHtml = `<span class="served-tag">🍽️ No prato (Travado)</span>`;
+        } else if (it.foodId !== it.prescribedFoodId) {
           tagHtml = `<span class="manual-tag">⇄ Substituído</span>`;
         } else if (it.manualOverride) {
           tagHtml = `<span class="manual-tag">✎ Editado hoje</span>`;
@@ -7851,12 +8123,19 @@
           ? `<s style="font-size: 11px; color: var(--text-muted); font-weight: 600; line-height: 1;">${it.prescribedGrams}g</s>`
           : '';
 
+        const checkBtnHtml = !meal.done
+          ? `<button type="button" class="served-check-btn ${it.servedLocked ? 'checked' : ''}" onclick="event.stopPropagation(); toggleItemServedLock(${mIdx}, ${iIdx})" title="${it.servedLocked ? 'Desmarcar item já servido' : 'Marcar como já servido (travar porção)'}">${it.servedLocked ? '✓' : ''}</button>`
+          : '';
+
         return `
-          <div class="food-row-wrapper">
+          <div class="food-row-wrapper ${it.servedLocked ? 'served-locked' : ''}">
             <div class="food-row" onclick="openDailyEditModal(${mIdx}, ${iIdx})">
-              <div class="food-info">
-                <span class="food-title">${food.name} ${tagHtml}</span>
-                <span class="food-macros">${m.kcal} kcal • P: ${m.p}g • C: ${m.c}g • G: ${m.g}g</span>
+              <div style="display:flex; align-items:center; flex:1; min-width:0;">
+                ${checkBtnHtml}
+                <div class="food-info">
+                  <span class="food-title">${food.name} ${tagHtml}</span>
+                  <span class="food-macros">${m.kcal} kcal • P: ${m.p}g • C: ${m.c}g • G: ${m.g}g</span>
+                </div>
               </div>
               <div class="food-action-hint">
                 <div style="display:flex; flex-direction:column; align-items:flex-end; gap:2px;">
@@ -7946,6 +8225,7 @@
     `;
 
     renderBasePlanEditor();
+    renderVitaminsView();
     renderHistoryView();
   }
 
@@ -8060,6 +8340,17 @@
       isAvulso: true
     });
 
+    saveAppData();
+    renderDashboard();
+  }
+
+  function toggleItemServedLock(mIdx, iIdx) {
+    const profile = appData.profiles[appData.activeProfile];
+    const meal = profile.dailyMeals[mIdx];
+    const item = meal?.items[iIdx];
+    if (!item || meal.done) return;
+
+    item.servedLocked = !item.servedLocked;
     saveAppData();
     renderDashboard();
   }
@@ -8285,6 +8576,7 @@
     item.foodId = item.prescribedFoodId;
     item.grams = item.prescribedGrams;
     item.manualOverride = false;
+    item.servedLocked = false;
     item.autoAdjusted = false;
     item.intraAdjusted = false;
 
@@ -8655,6 +8947,7 @@
     // Aplica o Plano Base completo para o novo dia
     profile.baseMeals = sortMealsByTime(profile.baseMeals);
     profile.dailyMeals = buildDailyFromBase(profile.baseMeals);
+    profile.dailyVitaminDoses = [];
     appData.currentDate = getTodayDateString();
 
     saveAppData();
@@ -8856,6 +9149,7 @@
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
     btnEl.classList.add('active');
     if (tabName === 'taco') renderTacoList();
+    if (tabName === 'vitaminas') renderVitaminsView();
     if (tabName === 'historico') renderHistoryView();
   }
 
@@ -8926,6 +9220,7 @@
     lastMealQuickAdjustUnlocked = false;
     const profile = appData.profiles[appData.activeProfile];
     profile.dailyMeals = buildDailyFromBase(profile.baseMeals);
+    profile.dailyVitaminDoses = [];
     saveAppData();
     renderDashboard();
   }
@@ -8989,6 +9284,379 @@
     a.download = `nutritrack-backup-completo.json`;
     a.click();
     closeModal('settings-modal');
+  }
+
+
+  // ============================================================================
+  // MÓDULO DE CONTROLE DE VITAMINAS (RDA PADRÃO + DENSIDADE POR ALIMENTO TACO)
+  // ============================================================================
+  const DEFAULT_VITAMIN_CATALOG = [
+    { id: 'vit_a',   name: 'Vitamina A (Retinol)',     unit: 'mcg', rdaMale: 900, rdaFemale: 700, color: '#f59e0b', sourcesHint: 'Ovo inteiro, mamão, cenoura, fígado, leite integral' },
+    { id: 'vit_b1',  name: 'Vitamina B1 (Tiamina)',    unit: 'mg',  rdaMale: 1.2, rdaFemale: 1.1, color: '#3b82f6', sourcesHint: 'Feijão, aveia, carne suína, pão integral, arroz' },
+    { id: 'vit_b2',  name: 'Vitamina B2 (Riboflavina)',unit: 'mg',  rdaMale: 1.3, rdaFemale: 1.1, color: '#6366f1', sourcesHint: 'Ovos, leite, iogurte, queijo muçarela, peito de frango' },
+    { id: 'vit_b3',  name: 'Vitamina B3 (Niacina)',    unit: 'mg',  rdaMale: 16,  rdaFemale: 14,  color: '#0ea5e9', sourcesHint: 'Peito de frango, patinho bovino, atum, amendoim' },
+    { id: 'vit_b6',  name: 'Vitamina B6 (Piridoxina)', unit: 'mg',  rdaMale: 1.3, rdaFemale: 1.3, color: '#14b8a6', sourcesHint: 'Banana prata, peito de frango, patinho, batata' },
+    { id: 'vit_b9',  name: 'Vitamina B9 (Folato)',     unit: 'mcg', rdaMale: 400, rdaFemale: 400, color: '#10b981', sourcesHint: 'Feijão preto/carioca, brócolis, espinafre, mamão, beterraba' },
+    { id: 'vit_b12', name: 'Vitamina B12 (Cobalamina)',unit: 'mcg', rdaMale: 2.4, rdaFemale: 2.4, color: '#8b5cf6', sourcesHint: 'Carnes bovinas, peito de frango, ovos, queijos, leite' },
+    { id: 'vit_c',   name: 'Vitamina C (Ác. Ascórbico)',unit: 'mg', rdaMale: 90,  rdaFemale: 75,  color: '#22c55e', sourcesHint: 'Laranja, tangerina, mamão, morango, brócolis, banana' },
+    { id: 'vit_d',   name: 'Vitamina D3 (Calciferol)', unit: 'mcg', rdaMale: 15,  rdaFemale: 15,  color: '#eab308', sourcesHint: 'Ovos inteiros, salmão, sardinha, leite fortificado / sol' },
+    { id: 'vit_e',   name: 'Vitamina E (Tocoferol)',   unit: 'mg',  rdaMale: 15,  rdaFemale: 15,  color: '#ec4899', sourcesHint: 'Azeite de oliva, pasta de amendoim, castanhas, abacate' },
+    { id: 'vit_k',   name: 'Vitamina K (Filoquinona)', unit: 'mcg', rdaMale: 120, rdaFemale: 90,  color: '#06b6d4', sourcesHint: 'Brócolis, couve, rúcula, azeite de oliva, ovos' }
+  ];
+
+  // Teores médios por 100g (TACO / USDA) para alimentos habituais e principais fontes naturais
+  const FOOD_VITAMIN_PER_100G = {
+    ovo:             { vit_a: 160, vit_b1: 0.07, vit_b2: 0.45, vit_b3: 0.1,  vit_b6: 0.17, vit_b9: 47,  vit_b12: 1.1, vit_c: 0,  vit_d: 2.0, vit_e: 1.05, vit_k: 0.3 },
+    frango_peito:    { vit_a: 9,   vit_b1: 0.08, vit_b2: 0.12, vit_b3: 13.7, vit_b6: 0.60, vit_b9: 4,   vit_b12: 0.3, vit_c: 0,  vit_d: 0.1, vit_e: 0.3,  vit_k: 0.3 },
+    patinho:         { vit_a: 2,   vit_b1: 0.09, vit_b2: 0.22, vit_b3: 6.5,  vit_b6: 0.48, vit_b9: 9,   vit_b12: 2.6, vit_c: 0,  vit_d: 0.1, vit_e: 0.4,  vit_k: 1.6 },
+    arroz_branco:    { vit_a: 0,   vit_b1: 0.02, vit_b2: 0.01, vit_b3: 0.4,  vit_b6: 0.05, vit_b9: 3,   vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 0.04, vit_k: 0 },
+    feijao:          { vit_a: 0,   vit_b1: 0.16, vit_b2: 0.05, vit_b3: 0.6,  vit_b6: 0.11, vit_b9: 130, vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 0.2,  vit_k: 3.5 },
+    lg_3:            { vit_a: 0,   vit_b1: 0.18, vit_b2: 0.05, vit_b3: 0.5,  vit_b6: 0.07, vit_b9: 149, vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 0.2,  vit_k: 3.2 },
+    banana_prata:    { vit_a: 3,   vit_b1: 0.03, vit_b2: 0.07, vit_b3: 0.7,  vit_b6: 0.37, vit_b9: 20,  vit_b12: 0,   vit_c: 16, vit_d: 0,   vit_e: 0.1,  vit_k: 0.5 },
+    maca:            { vit_a: 3,   vit_b1: 0.02, vit_b2: 0.03, vit_b3: 0.1,  vit_b6: 0.04, vit_b9: 3,   vit_b12: 0,   vit_c: 5,  vit_d: 0,   vit_e: 0.18, vit_k: 2.2 },
+    fr_8:            { vit_a: 47,  vit_b1: 0.02, vit_b2: 0.03, vit_b3: 0.4,  vit_b6: 0.04, vit_b9: 37,  vit_b12: 0,   vit_c: 61, vit_d: 0,   vit_e: 0.3,  vit_k: 2.6 },
+    fr_10:           { vit_a: 11,  vit_b1: 0.09, vit_b2: 0.04, vit_b3: 0.3,  vit_b6: 0.06, vit_b9: 30,  vit_b12: 0,   vit_c: 53, vit_d: 0,   vit_e: 0.18, vit_k: 0 },
+    fr_20:           { vit_a: 7,   vit_b1: 0.07, vit_b2: 0.13, vit_b3: 1.7,  vit_b6: 0.26, vit_b9: 81,  vit_b12: 0,   vit_c: 10, vit_d: 0,   vit_e: 2.07, vit_k: 21 },
+    mussarela:       { vit_a: 195, vit_b1: 0.03, vit_b2: 0.28, vit_b3: 0.1,  vit_b6: 0.07, vit_b9: 7,   vit_b12: 2.3, vit_c: 0,  vit_d: 0.4, vit_e: 0.2,  vit_k: 2.3 },
+    lt_25:           { vit_a: 46,  vit_b1: 0.04, vit_b2: 0.18, vit_b3: 0.1,  vit_b6: 0.04, vit_b9: 5,   vit_b12: 0.45,vit_c: 0,  vit_d: 1.2, vit_e: 0.07, vit_k: 0.3 },
+    iogurte_natural: { vit_a: 2,   vit_b1: 0.04, vit_b2: 0.21, vit_b3: 0.1,  vit_b6: 0.05, vit_b9: 11,  vit_b12: 0.56,vit_c: 1,  vit_d: 0,   vit_e: 0.01, vit_k: 0.2 },
+    aveia_flocos:    { vit_a: 0,   vit_b1: 0.46, vit_b2: 0.14, vit_b3: 1.1,  vit_b6: 0.12, vit_b9: 32,  vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 0.42, vit_k: 2.0 },
+    pao_frances:     { vit_a: 0,   vit_b1: 0.14, vit_b2: 0.08, vit_b3: 1.5,  vit_b6: 0.04, vit_b9: 95,  vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 0.2,  vit_k: 1.5 },
+    pao_forma_int:   { vit_a: 0,   vit_b1: 0.35, vit_b2: 0.15, vit_b3: 4.0,  vit_b6: 0.21, vit_b9: 50,  vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 1.3,  vit_k: 7.8 },
+    go_1:            { vit_a: 0,   vit_b1: 0,    vit_b2: 0,    vit_b3: 0,    vit_b6: 0,    vit_b9: 0,   vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 14.3, vit_k: 60.2 },
+    go_9:            { vit_a: 0,   vit_b1: 0.15, vit_b2: 0.11, vit_b3: 13.4, vit_b6: 0.44, vit_b9: 74,  vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 9.0,  vit_k: 0.6 },
+    hv_281:          { vit_a: 31,  vit_b1: 0.06, vit_b2: 0.12, vit_b3: 0.6,  vit_b6: 0.18, vit_b9: 65,  vit_b12: 0,   vit_c: 65, vit_d: 0,   vit_e: 0.78, vit_k: 102 },
+    hv_285:          { vit_a: 2,   vit_b1: 0.03, vit_b2: 0.04, vit_b3: 0.3,  vit_b6: 0.07, vit_b9: 80,  vit_b12: 0,   vit_c: 4,  vit_d: 0,   vit_e: 0.04, vit_k: 0.2 },
+    hv_283:          { vit_a: 835, vit_b1: 0.07, vit_b2: 0.06, vit_b3: 1.0,  vit_b6: 0.14, vit_b9: 19,  vit_b12: 0,   vit_c: 6,  vit_d: 0,   vit_e: 0.66, vit_k: 13.2 },
+    batata_doce:     { vit_a: 709, vit_b1: 0.08, vit_b2: 0.06, vit_b3: 0.6,  vit_b6: 0.21, vit_b9: 11,  vit_b12: 0,   vit_c: 13, vit_d: 0,   vit_e: 0.26, vit_k: 1.8 },
+    mandioca:        { vit_a: 1,   vit_b1: 0.04, vit_b2: 0.03, vit_b3: 0.6,  vit_b6: 0.08, vit_b9: 22,  vit_b12: 0,   vit_c: 15, vit_d: 0,   vit_e: 0.15, vit_k: 1.5 },
+    co_41:           { vit_a: 15,  vit_b1: 0.23, vit_b2: 0.38, vit_b3: 8.5,  vit_b6: 0.80, vit_b9: 26,  vit_b12: 3.2, vit_c: 0,  vit_d: 11.0,vit_e: 1.1,  vit_k: 0.1 },
+    whey:            { vit_a: 0,   vit_b1: 0.1,  vit_b2: 0.4,  vit_b3: 0.5,  vit_b6: 0.2,  vit_b9: 10,  vit_b12: 1.5, vit_c: 0,  vit_d: 0,   vit_e: 0,    vit_k: 0 }
+  };
+
+  let vitaminViewMode = 'ingested'; // 'ingested' | 'base'
+
+  function getFoodVitamins100g(foodId) {
+    const resolvedId = FOOD_ID_ALIASES[foodId] || foodId;
+    if (FOOD_VITAMIN_PER_100G[resolvedId]) return FOOD_VITAMIN_PER_100G[resolvedId];
+    if (FOOD_VITAMIN_PER_100G[foodId]) return FOOD_VITAMIN_PER_100G[foodId];
+    // Estimativa conservadora por categoria caso seja um derivado da tabela
+    const f = getFood(foodId);
+    if (!f) return {};
+    if (f.cat === 'carnes_ovos') return { vit_b3: 6.0, vit_b6: 0.35, vit_b12: 1.4 };
+    if (f.cat === 'laticinios')  return { vit_a: 50, vit_b2: 0.2, vit_b12: 0.7 };
+    if (f.cat === 'leguminosas') return { vit_b1: 0.14, vit_b9: 110 };
+    if (f.cat === 'frutas')      return { vit_c: 18, vit_b6: 0.1, vit_b9: 15 };
+    if (f.cat === 'gorduras_oleaginosas') return { vit_e: 6.5, vit_k: 12 };
+    if (f.cat === 'paes_massas') return { vit_b1: 0.15, vit_b9: 45 };
+    return {};
+  }
+
+  function getProfileVitaminCatalog(profile) {
+    const isFemale = (appData.activeProfile === 'andreza');
+    const customVits = Array.isArray(appData.customVitamins) ? appData.customVitamins : [];
+    const rdaOverrides = (profile && profile.vitaminGoals) ? profile.vitaminGoals : {};
+
+    return [...DEFAULT_VITAMIN_CATALOG, ...customVits].map(v => {
+      const defaultTarget = isFemale ? (v.rdaFemale || v.rdaMale) : v.rdaMale;
+      const target = (rdaOverrides[v.id] !== undefined && rdaOverrides[v.id] > 0)
+        ? Number(rdaOverrides[v.id])
+        : defaultTarget;
+      return { ...v, target };
+    });
+  }
+
+  function setVitaminViewMode(mode) {
+    vitaminViewMode = mode;
+    document.getElementById('vit-mode-ingested').classList.toggle('active', mode === 'ingested');
+    document.getElementById('vit-mode-base').classList.toggle('active', mode === 'base');
+    renderVitaminsView();
+  }
+
+  function renderVitaminsView() {
+    const profile = appData.profiles[appData.activeProfile];
+    const catalog = getProfileVitaminCatalog(profile);
+    const totals = {};
+    catalog.forEach(v => { totals[v.id] = 0; });
+
+    if (vitaminViewMode === 'ingested') {
+      // Soma APENAS refeições efetivamente registradas (done === true) no Diário
+      (profile.dailyMeals || []).forEach(meal => {
+        if (!meal.done) return;
+        (meal.items || []).forEach(it => {
+          const v100 = getFoodVitamins100g(it.foodId);
+          const factor = (Number(it.grams) || 0) / 100;
+          catalog.forEach(v => {
+            totals[v.id] += (Number(v100[v.id]) || 0) * factor;
+          });
+        });
+      });
+      // Soma também doses/suplementos vitamínicos registrados hoje
+      (profile.dailyVitaminDoses || []).forEach(dose => {
+        if (totals[dose.vitId] !== undefined) {
+          totals[dose.vitId] += Number(dose.amount) || 0;
+        }
+      });
+      document.getElementById('vit-basis-caption').textContent = 'Base: Refeições finalizadas hoje + doses';
+    } else {
+      // Projeção estrutural do Plano Base
+      (profile.baseMeals || []).forEach(meal => {
+        (meal.items || []).forEach(it => {
+          const v100 = getFoodVitamins100g(it.foodId);
+          const factor = (Number(it.grams) || 0) / 100;
+          catalog.forEach(v => {
+            totals[v.id] += (Number(v100[v.id]) || 0) * factor;
+          });
+        });
+      });
+      document.getElementById('vit-basis-caption').textContent = 'Base: Prescrição completa do Plano Base';
+    }
+
+    document.getElementById('vit-header-title').textContent = `Vitaminas — ${profile.name}`;
+
+    // Resumo geral de suficiência vitamínica
+    let adequateCount = 0;
+    let totalPctSum = 0;
+    catalog.forEach(v => {
+      const pct = v.target > 0 ? (totals[v.id] / v.target) * 100 : 100;
+      if (pct >= 85) adequateCount++;
+      totalPctSum += Math.min(100, pct);
+    });
+    const avgScore = Math.round(totalPctSum / Math.max(1, catalog.length));
+
+    document.getElementById('vit-summary-hero').innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div>
+          <div style="font-size: 12px; color: var(--text-muted); font-weight: 600;">Índice Geral de Micronutrientes</div>
+          <div style="font-size: 22px; font-weight: 700; color: var(--primary);">${avgScore}% da meta diária</div>
+        </div>
+        <div style="text-align:right;">
+          <span class="grams-pill">${adequateCount} / ${catalog.length} vitaminas ≥ 85%</span>
+          <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+            ${vitaminViewMode === 'ingested' ? 'Refeições registradas no Diário' : 'Auditoria estrutural do Plano Base'}
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Barras de progresso por vitamina
+    const barsContainer = document.getElementById('vit-bars-container');
+    barsContainer.innerHTML = catalog.map(v => {
+      const val = totals[v.id] || 0;
+      const pct = v.target > 0 ? Math.round((val / v.target) * 100) : 0;
+      const barWidth = Math.min(100, pct);
+      const valStr = v.unit === 'mg' ? val.toFixed(1) : Math.round(val);
+      const targetStr = v.unit === 'mg' ? Number(v.target).toFixed(1) : Math.round(v.target);
+      const badgeCls = pct >= 90 ? 'status-ok' : (pct >= 50 ? 'status-deficit' : 'status-over');
+
+      return `
+        <div class="vit-bar-row">
+          <div class="vit-row-top">
+            <div class="vit-name-group">
+              <span>${v.name}</span>
+              <span class="vit-pct-badge ${badgeCls}">${pct}%</span>
+            </div>
+            <span class="macro-numbers">${valStr} / ${targetStr} ${v.unit}</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: ${barWidth}%; background: ${v.color || 'var(--primary)'};"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Lista de doses avulsas registradas hoje (quando no modo Ingerido Hoje)
+    const dosesCard = document.getElementById('vit-doses-today-card');
+    const doses = Array.isArray(profile.dailyVitaminDoses) ? profile.dailyVitaminDoses : [];
+    if (vitaminViewMode === 'ingested' && doses.length > 0) {
+      dosesCard.style.display = 'block';
+      dosesCard.innerHTML = `
+        <div style="font-size: 13px; font-weight: 700; margin-bottom: 8px;">💊 Doses / Suplementos Registrados Hoje</div>
+        ${doses.map((d, idx) => {
+          const vObj = catalog.find(x => x.id === d.vitId);
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding: 6px 0; border-top: 1px dashed var(--border); font-size: 12px;">
+              <span>${d.label || (vObj ? vObj.name : d.vitId)}: <strong>+${d.amount} ${vObj ? vObj.unit : ''}</strong></span>
+              <button type="button" onclick="removeVitaminDose(${idx})" style="background:none; border:none; color:var(--accent-rose); cursor:pointer; font-size:13px;">🗑</button>
+            </div>
+          `;
+        }).join('')}
+      `;
+    } else {
+      dosesCard.style.display = 'none';
+    }
+
+    // Sugestões inteligentes para as vitaminas com déficit (< 85% da meta)
+    const deficitVits = catalog
+      .map(v => ({ ...v, current: totals[v.id] || 0, pct: v.target > 0 ? (totals[v.id] / v.target) * 100 : 100 }))
+      .filter(v => v.pct < 85)
+      .sort((a, b) => a.pct - b.pct);
+
+    const sugContainer = document.getElementById('vit-suggestions-container');
+    if (deficitVits.length === 0) {
+      sugContainer.innerHTML = `
+        <div class="hero-card" style="text-align:center; font-size:13px; color:var(--primary);">
+          ✓ Todas as vitaminas cadastradas atingiram pelo menos 85% da recomendação diária!
+        </div>
+      `;
+      return;
+    }
+
+    const allFoods = getAllFoods(false);
+    sugContainer.innerHTML = deficitVits.slice(0, 5).map(v => {
+      const missing = Math.max(0, v.target - v.current);
+      // Busca os 3 alimentos mais ricos nessa vitamina
+      const topFoods = allFoods
+        .map(f => ({ food: f, density: Number(getFoodVitamins100g(f.id)[v.id]) || 0 }))
+        .filter(x => x.density > 0)
+        .sort((a, b) => b.density - a.density)
+        .slice(0, 3);
+
+      const chipsHtml = topFoods.map(item => {
+        const suggestedGrams = Math.min(200, Math.max(15, Math.round((missing / item.density) * 100)));
+        const delivered = +((item.density * suggestedGrams) / 100).toFixed(v.unit === 'mg' ? 1 : 0);
+        return `
+          <button type="button" class="vit-source-chip" onclick="quickAddVitaminSource('${item.food.id}', ${suggestedGrams})">
+            <span>+ ${suggestedGrams}g <strong>${item.food.name}</strong> (+${delivered}${v.unit})</span>
+          </button>
+        `;
+      }).join('');
+
+      const missingStr = v.unit === 'mg' ? missing.toFixed(1) : Math.round(missing);
+      return `
+        <div class="vit-source-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong style="font-size: 13px;">${v.name}</strong>
+            <span class="macro-pill-status status-deficit">Faltam ${missingStr} ${v.unit}</span>
+          </div>
+          <div style="font-size: 11.5px; color: var(--text-muted);">Fontes principais: ${v.sourcesHint || 'Alimentos naturais variados'}</div>
+          <div class="vit-source-chips">${chipsHtml}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function quickAddVitaminSource(foodId, grams) {
+    const profile = appData.profiles[appData.activeProfile];
+    const food = getFood(foodId);
+    if (!food) return;
+
+    if (vitaminViewMode === 'base') {
+      if (!profile.baseMeals || profile.baseMeals.length === 0) {
+        alert('Crie ao menos uma refeição no Plano Base primeiro.');
+        return;
+      }
+      const targetMeal = profile.baseMeals[profile.baseMeals.length - 1];
+      if (!confirm(`Adicionar ${grams}g de "${food.name}" em "${targetMeal.name}" no Plano Base?`)) return;
+      targetMeal.items.push({ foodId, grams });
+      syncDailyWithBaseChanges();
+    } else {
+      const pending = (profile.dailyMeals || []).filter(m => !m.done);
+      const targetMeal = pending.length > 0 ? pending[0] : profile.dailyMeals[profile.dailyMeals.length - 1];
+      if (!targetMeal) return;
+      if (!confirm(`Adicionar ${grams}g de "${food.name}" como alimento avulso em "${targetMeal.name}" hoje?`)) return;
+      targetMeal.items.push({
+        foodId,
+        grams,
+        prescribedFoodId: foodId,
+        prescribedGrams: 0,
+        manualOverride: true,
+        autoAdjusted: false,
+        intraAdjusted: false,
+        isAvulso: true
+      });
+    }
+
+    saveAppData();
+    renderDashboard();
+    renderVitaminsView();
+  }
+
+  function openVitConfigModal() {
+    const profile = appData.profiles[appData.activeProfile];
+    const catalog = getProfileVitaminCatalog(profile);
+    const listDiv = document.getElementById('vit-catalog-list');
+    listDiv.innerHTML = catalog.map(v => `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; background:var(--surface-elevated); border-radius:10px; border:1px solid var(--border);">
+        <div style="font-size: 12.5px; font-weight: 600;">${v.name} <span style="color:var(--text-muted); font-weight:400;">(${v.unit})</span></div>
+        <input type="number" step="0.1" class="form-input" data-vit-goal-id="${v.id}" value="${v.target}" style="width: 95px; padding: 6px 8px; font-size: 13px; text-align:right;">
+      </div>
+    `).join('');
+    document.getElementById('vit-config-modal').classList.add('open');
+  }
+
+  function saveVitaminGoalsFromModal() {
+    const profile = appData.profiles[appData.activeProfile];
+    if (!profile.vitaminGoals) profile.vitaminGoals = {};
+    document.querySelectorAll('[data-vit-goal-id]').forEach(inp => {
+      const id = inp.getAttribute('data-vit-goal-id');
+      const val = Number(inp.value);
+      if (val > 0) profile.vitaminGoals[id] = val;
+    });
+    saveAppData();
+    closeModal('vit-config-modal');
+    renderVitaminsView();
+  }
+
+  function addCustomVitaminDef() {
+    const name = document.getElementById('new-vit-name').value.trim();
+    const unit = document.getElementById('new-vit-unit').value;
+    const rda = Number(document.getElementById('new-vit-rda').value) || 0;
+    const sourcesHint = document.getElementById('new-vit-sources').value.trim();
+    if (!name || rda <= 0) {
+      alert('Informe o nome da vitamina e a meta diária recomendada.');
+      return;
+    }
+    if (!Array.isArray(appData.customVitamins)) appData.customVitamins = [];
+    appData.customVitamins.push({
+      id: 'cvit_' + Date.now(),
+      name,
+      unit,
+      rdaMale: rda,
+      rdaFemale: rda,
+      color: '#10b981',
+      sourcesHint
+    });
+    document.getElementById('new-vit-name').value = '';
+    document.getElementById('new-vit-rda').value = '';
+    document.getElementById('new-vit-sources').value = '';
+    saveAppData();
+    openVitConfigModal();
+    renderVitaminsView();
+  }
+
+  function openVitDoseModal() {
+    const profile = appData.profiles[appData.activeProfile];
+    const catalog = getProfileVitaminCatalog(profile);
+    const sel = document.getElementById('vit-dose-select');
+    sel.innerHTML = catalog.map(v => `<option value="${v.id}">${v.name} (${v.unit})</option>`).join('');
+    document.getElementById('vit-dose-amount').value = '';
+    document.getElementById('vit-dose-label').value = '';
+    document.getElementById('vit-dose-modal').classList.add('open');
+  }
+
+  function saveVitaminDose() {
+    const vitId = document.getElementById('vit-dose-select').value;
+    const amount = Number(document.getElementById('vit-dose-amount').value) || 0;
+    const label = document.getElementById('vit-dose-label').value.trim();
+    if (!vitId || amount <= 0) {
+      alert('Informe a quantidade ingerida.');
+      return;
+    }
+    const profile = appData.profiles[appData.activeProfile];
+    if (!Array.isArray(profile.dailyVitaminDoses)) profile.dailyVitaminDoses = [];
+    profile.dailyVitaminDoses.push({ vitId, amount, label });
+    saveAppData();
+    closeModal('vit-dose-modal');
+    renderVitaminsView();
+  }
+
+  function removeVitaminDose(idx) {
+    const profile = appData.profiles[appData.activeProfile];
+    if (!Array.isArray(profile.dailyVitaminDoses)) return;
+    profile.dailyVitaminDoses.splice(idx, 1);
+    saveAppData();
+    renderVitaminsView();
   }
 
   // INICIALIZA DASHBOARD E CONECTA AO FIREBASE FIRESTORE
