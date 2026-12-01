@@ -7125,20 +7125,69 @@
     };
   }
 
-  // PERSISTÊNCIA DIRETA NO FIREBASE FIRESTORE EM TEMPO REAL
-  function saveAppData() {
-    appData.updatedAt = Date.now();
+  const LOCAL_ACTIVE_PROFILE_KEY = 'nutritrack_local_active_profile_v1';
+
+  function sanitizeForFirestore(obj) {
+    return JSON.parse(JSON.stringify(obj, (k, v) => (v === undefined ? null : v)));
+  }
+
+  // PERSISTÊNCIA GRANULAR NO FIREBASE FIRESTORE (EVITA SOBRESCREVER OUTROS USUÁRIOS)
+  function saveAppData(options = {}) {
+    const now = Date.now();
+    appData.updatedAt = now;
+
+    if (appData.activeProfile) {
+      try {
+        localStorage.setItem(LOCAL_ACTIVE_PROFILE_KEY, appData.activeProfile);
+      } catch (e) {}
+    }
+
+    if (options.localOnly) return;
 
     if (firestoreDb && !isApplyingRemoteUpdate) {
       updateSyncBadge('syncing', 'Salvando no Firestore...');
-      firestoreDb.collection(FIREBASE_COLLECTION).doc(fbDocId).set(appData)
-        .then(() => {
-          updateSyncBadge('online', 'Firestore Sincronizado ✓');
-        })
-        .catch(err => {
-          console.error('Erro ao gravar no Firestore:', err);
-          updateSyncBadge('error', 'Erro de permissão no Firestore');
-        });
+      const docRef = firestoreDb.collection(FIREBASE_COLLECTION).doc(fbDocId);
+      const activeKey = appData.activeProfile;
+      const cleanData = sanitizeForFirestore(appData);
+
+      // Se houve exclusão de perfil ou reset de fábrica, grava documento completo;
+      // caso contrário, atualiza apenas o perfil ativo e catálogos compartilhados para não colidir com outros usuários!
+      if (options.fullDoc || !activeKey || !cleanData.profiles || !cleanData.profiles[activeKey]) {
+        docRef.set(cleanData)
+          .then(() => updateSyncBadge('online', 'Firestore Sincronizado ✓'))
+          .catch(err => {
+            console.error('Erro ao gravar documento no Firestore:', err);
+            updateSyncBadge('error', 'Erro ao salvar no Firestore');
+          });
+      } else {
+        const patch = {
+          updatedAt: now,
+          currentDate: cleanData.currentDate || getTodayDateString(),
+          cascadeScopeMode: cleanData.cascadeScopeMode || 'next_meal',
+          customFoods: cleanData.customFoods || [],
+          foodOverrides: cleanData.foodOverrides || {},
+          hiddenFoodIds: cleanData.hiddenFoodIds || [],
+          customVitamins: cleanData.customVitamins || [],
+          [`profiles.${activeKey}`]: cleanData.profiles[activeKey]
+        };
+
+        docRef.update(patch)
+          .then(() => updateSyncBadge('online', 'Firestore Sincronizado ✓'))
+          .catch(err => {
+            // Se o documento ainda não existir na nuvem, cria com set()
+            if (err && (err.code === 'not-found' || String(err).includes('not-found'))) {
+              docRef.set(cleanData)
+                .then(() => updateSyncBadge('online', 'Firestore Sincronizado ✓'))
+                .catch(e2 => {
+                  console.error('Erro ao criar documento no Firestore:', e2);
+                  updateSyncBadge('error', 'Erro de permissão no Firestore');
+                });
+            } else {
+              console.error('Erro ao atualizar perfil no Firestore:', err);
+              updateSyncBadge('error', 'Erro de sincronia no Firestore');
+            }
+          });
+      }
     }
   }
 
@@ -7212,19 +7261,34 @@
 
     const docRef = firestoreDb.collection(FIREBASE_COLLECTION).doc(fbDocId);
 
+    function resolveLocalProfile(remoteData) {
+      let preferred = appData.activeProfile;
+      try {
+        const storedLocal = localStorage.getItem(LOCAL_ACTIVE_PROFILE_KEY);
+        if (storedLocal && remoteData.profiles[storedLocal]) {
+          preferred = storedLocal;
+        }
+      } catch (e) {}
+      if (preferred && remoteData.profiles[preferred]) return preferred;
+      if (remoteData.activeProfile && remoteData.profiles[remoteData.activeProfile]) return remoteData.activeProfile;
+      return Object.keys(remoteData.profiles)[0] || 'jean';
+    }
+
     // 1. Verifica se já existe estado na nuvem ao abrir
     docRef.get().then(snapshot => {
       if (snapshot.exists) {
         const remote = snapshot.data();
         if (remote && remote.profiles) {
           isApplyingRemoteUpdate = true;
+          const chosenProfile = resolveLocalProfile(remote);
           appData = remote;
-                    renderDashboard();
+          appData.activeProfile = chosenProfile;
+          renderDashboard();
           isApplyingRemoteUpdate = false;
         }
       } else {
         // Primeiro acesso: envia o estado inicial para a nuvem
-        docRef.set(appData);
+        docRef.set(sanitizeForFirestore(appData));
       }
       updateSyncBadge('online', 'Firestore Sincronizado ✓');
     }).catch(err => {
@@ -7242,15 +7306,12 @@
       if (snapshot.metadata.hasPendingWrites) return; // Ignora eco local
 
       const remote = snapshot.data();
-      if (remote && remote.profiles && (!appData.updatedAt || (remote.updatedAt && remote.updatedAt > appData.updatedAt))) {
+      if (remote && remote.profiles) {
         isApplyingRemoteUpdate = true;
-        // Mantém a aba/perfil visualizado se existir
-        const currentSelected = appData.activeProfile;
+        const chosenProfile = resolveLocalProfile(remote);
         appData = remote;
-        if (appData.profiles[currentSelected]) {
-          appData.activeProfile = currentSelected;
-        }
-                renderDashboard();
+        appData.activeProfile = chosenProfile;
+        renderDashboard();
         isApplyingRemoteUpdate = false;
         updateSyncBadge('online', 'Atualizado da Nuvem ✓');
       }
@@ -7401,9 +7462,23 @@
   };
 
   function getFood(id) {
-    const all = getAllFoods();
+    const allVisible = getAllFoods(false);
     const resolvedId = FOOD_ID_ALIASES[id] || id;
-    return all.find(f => f.id === resolvedId) || all.find(f => f.id === id) || all.find(f => f.id === 'arroz_branco') || all[0];
+    let found = allVisible.find(f => f.id === resolvedId) || allVisible.find(f => f.id === id);
+    if (!found) {
+      const allIncludingHidden = getAllFoods(true);
+      found = allIncludingHidden.find(f => f.id === resolvedId) || allIncludingHidden.find(f => f.id === id);
+    }
+    if (found) return found;
+    return {
+      id: id || 'desconhecido',
+      name: `Alimento (${id || 'item'})`,
+      kcal: 0,
+      p: 0,
+      c: 0,
+      g: 0,
+      cat: 'cereais_raizes'
+    };
   }
 
   function calcItemMacros(foodId, grams) {
@@ -7869,7 +7944,7 @@
     if (confirm(`Deseja excluir permanentemente o perfil "${name}"?`)) {
       delete appData.profiles[appData.activeProfile];
       appData.activeProfile = Object.keys(appData.profiles)[0];
-      saveAppData();
+      saveAppData({ fullDoc: true });
       renderDashboard();
     }
   }
@@ -8761,7 +8836,15 @@
 
     if (!isNew) {
       const item = appData.profiles[appData.activeProfile].baseMeals[mIdx].items[iIdx];
-      document.getElementById('base-item-food-select').value = item.foodId;
+      const sel = document.getElementById('base-item-food-select');
+      if (![...sel.options].some(o => o.value === item.foodId)) {
+        const hiddenFood = getFood(item.foodId);
+        const opt = document.createElement('option');
+        opt.value = hiddenFood.id;
+        opt.textContent = `${hiddenFood.name} (${hiddenFood.kcal} kcal/100g)`;
+        sel.prepend(opt);
+      }
+      sel.value = item.foodId;
       document.getElementById('base-item-grams').value = item.grams;
     } else {
       document.getElementById('base-item-grams').value = 100;
@@ -9016,6 +9099,10 @@
     if (!editingBaseItemTarget) return;
     const { mIdx, iIdx } = editingBaseItemTarget;
     const foodId = document.getElementById('base-item-food-select').value;
+    if (!foodId) {
+      alert('Selecione um alimento válido na lista antes de salvar.');
+      return;
+    }
     const grams = Math.max(5, Number(document.getElementById('base-item-grams').value) || 50);
 
     const meal = appData.profiles[appData.activeProfile].baseMeals[mIdx];
@@ -9139,7 +9226,7 @@
   function switchProfile(key) {
     lastMealQuickAdjustUnlocked = false;
     appData.activeProfile = key;
-    saveAppData();
+    saveAppData({ localOnly: true });
     renderDashboard();
   }
 
@@ -9228,7 +9315,7 @@
   function factoryReset() {
     if (confirm('Isso restaurará todos os perfis, planos e alimentos personalizados para os valores originais. Continuar?')) {
       appData = createDefaultAppData();
-      saveAppData();
+      saveAppData({ fullDoc: true });
       closeModal('settings-modal');
       renderDashboard();
     }
