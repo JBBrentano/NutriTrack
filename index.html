@@ -8175,7 +8175,8 @@
     }
 
     const basisGrams = (Number(item.grams) > 0) ? Number(item.grams) : (Number(item.prescribedGrams) || 100);
-    const currentTargetId = preferredFoodId || select.value || item.foodId;
+    const prevSelectedId = select.value;
+    const currentTargetId = preferredFoodId || prevSelectedId || item.foodId;
     select.innerHTML = compatibleFoods.map(f => {
       const eq = calculateEquivalentGrams(item.prescribedFoodId, basisGrams, f.id).grams;
       const labelEq = (f.id === item.prescribedFoodId) ? `${eq}g (Atual)` : `≈ ${eq}g equiv.`;
@@ -8185,6 +8186,15 @@
 
     if (compatibleFoods.some(f => f.id === currentTargetId)) {
       select.value = currentTargetId;
+    } else {
+      // Se o filtro ocultou o alimento anterior e selecionou o primeiro item filtrado,
+      // dispara o recálculo automático da gramatura equivalente imediatamente
+      select.selectedIndex = 0;
+    }
+
+    if (preferredFoodId === null && select.value && select.value !== prevSelectedId) {
+      onSubstituteFoodChanged();
+      return;
     }
     updateModalPreview();
   }
