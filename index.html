@@ -1052,6 +1052,84 @@
       font-weight: 700;
     }
 
+
+    .closer-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    body.light-theme .closer-box {
+      background: rgba(59, 130, 246, 0.06);
+    }
+
+    .closer-header {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .closer-suggestion-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .closer-add-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .closer-add-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .taco-actions-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .taco-mini-btn {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .taco-mini-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
     .history-macros {
       font-size: 12px;
       color: var(--text-muted);
@@ -1191,6 +1269,7 @@
     <div class="filter-chips" id="taco-category-chips">
       <button class="filter-chip active" onclick="setTacoFilter('all', this)">Todos</button>
       <button class="filter-chip" onclick="setTacoFilter('custom_only', this)">⭐ Meus Cadastrados</button>
+      <button class="filter-chip" id="chip-hidden-foods" onclick="setTacoFilter('hidden_only', this)">🙈 Ocultos (0)</button>
       <button class="filter-chip" onclick="setTacoFilter('paes_massas', this)">Pães & Matinais</button>
       <button class="filter-chip" onclick="setTacoFilter('cereais_raizes', this)">Arroz, Massas & Raízes</button>
       <button class="filter-chip" onclick="setTacoFilter('carnes_ovos', this)">Carnes, Peixes & Ovos</button>
@@ -1297,6 +1376,61 @@
     <div class="sheet-actions">
       <button class="btn-ghost" onclick="closeModal('new-user-modal')">Cancelar</button>
       <button class="btn-primary" onclick="saveNewUser()">Criar Usuário</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- BOTTOM SHEET 0C: EDITAR ALIMENTO DA TABELA (TACO / CADASTRADOS) -->
+<div class="modal-backdrop" id="edit-food-modal" onclick="closeModalOnBackdrop(event, 'edit-food-modal')">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title">Editar Alimento da Tabela</h3>
+    <p class="sheet-subtitle" id="ef-subtitle">Ajuste nome, categoria e valores nutricionais por 100g</p>
+
+    <input type="hidden" id="ef-id">
+
+    <div class="form-group">
+      <label class="form-label">Nome do Alimento</label>
+      <input type="text" class="form-input" id="ef-name">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Categoria</label>
+      <select class="form-select" id="ef-cat">
+        <option value="paes_massas">Pães, Tapioca & Cereais Matinais</option>
+        <option value="cereais_raizes">Arroz, Massas & Tubérculos</option>
+        <option value="carnes_ovos">Carnes, Peixes & Ovos</option>
+        <option value="laticinios">Queijos & Laticínios</option>
+        <option value="leguminosas">Feijões & Leguminosas</option>
+        <option value="frutas">Frutas</option>
+        <option value="gorduras_oleaginosas">Gorduras & Castanhas</option>
+        <option value="suplementos">Suplementos</option>
+      </select>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">Calorias (100g - kcal)</label>
+        <input type="number" step="0.1" class="form-input" id="ef-kcal">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Proteínas (100g - g)</label>
+        <input type="number" step="0.1" class="form-input" id="ef-p">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Carboidratos (100g - g)</label>
+        <input type="number" step="0.1" class="form-input" id="ef-c">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Gorduras (100g - g)</label>
+        <input type="number" step="0.1" class="form-input" id="ef-g">
+      </div>
+    </div>
+
+    <div class="sheet-actions">
+      <button class="btn-ghost" onclick="closeModal('edit-food-modal')">Cancelar</button>
+      <button class="btn-primary" onclick="saveEditedFood()">Salvar Alterações</button>
     </div>
   </div>
 </div>
@@ -6716,6 +6850,8 @@
       cascadeScopeMode: 'next_meal',
       updatedAt: Date.now(),
       customFoods: [],
+      foodOverrides: {},
+      hiddenFoodIds: [],
       profiles: profilesInit
     };
   }
@@ -6939,8 +7075,41 @@
   // ============================================================================
   // MOTOR NUTRICIONAL, EQUIVALÊNCIAS, CASCATA E CRUD
   // ============================================================================
-  function getAllFoods() {
-    return [...appData.customFoods, ...BASE_TACO_DB];
+  function getHiddenFoodIds() {
+    return Array.isArray(appData.hiddenFoodIds) ? appData.hiddenFoodIds : [];
+  }
+
+  function getFoodOverridesMap() {
+    return (appData && appData.foodOverrides && typeof appData.foodOverrides === 'object')
+      ? appData.foodOverrides
+      : {};
+  }
+
+  function getAllFoods(includeHidden = false) {
+    const hiddenSet = new Set(getHiddenFoodIds());
+    const overrides = getFoodOverridesMap();
+
+    const mergedCustom = (Array.isArray(appData.customFoods) ? appData.customFoods : [])
+      .filter(f => includeHidden || !hiddenSet.has(f.id))
+      .map(f => ({
+        ...f,
+        ...(overrides[f.id] || {}),
+        isCustom: true,
+        isHidden: hiddenSet.has(f.id),
+        isEdited: Boolean(overrides[f.id])
+      }));
+
+    const mergedBase = BASE_TACO_DB
+      .filter(f => includeHidden || !hiddenSet.has(f.id))
+      .map(f => ({
+        ...f,
+        ...(overrides[f.id] || {}),
+        isCustom: Boolean(f.isCustom),
+        isHidden: hiddenSet.has(f.id),
+        isEdited: Boolean(overrides[f.id])
+      }));
+
+    return [...mergedCustom, ...mergedBase];
   }
 
   const FOOD_ID_ALIASES = {
@@ -7225,6 +7394,7 @@
         });
       });
 
+      // 1º: Ajusta os carboidratos
       if (carbAdjustableItems.length > 0) {
         const prescribedCarbInTarget = carbAdjustableItems.reduce((sum, it) => {
           const f = getFood(it.foodId);
@@ -7244,6 +7414,15 @@
         }
       }
 
+      // 2º: Desconta a proteína indireta entregue pelos alimentos de carboidrato ajustados antes de calcular a proteína principal
+      let protFromCarbItems = 0;
+      carbAdjustableItems.forEach(it => {
+        const f = getFood(it.foodId);
+        protFromCarbItems += (f.p / 100) * it.grams;
+      });
+
+      const netTargetProtForCascade = Math.max(0, targetProtForCascade - protFromCarbItems);
+
       if (protAdjustableItems.length > 0) {
         const prescribedProtInTarget = protAdjustableItems.reduce((sum, it) => {
           const f = getFood(it.foodId);
@@ -7251,11 +7430,44 @@
         }, 0);
 
         if (prescribedProtInTarget > 0) {
-          const ratioP = Math.max(0.1, Math.min(3.5, targetProtForCascade / prescribedProtInTarget));
+          const ratioP = Math.max(0.1, Math.min(3.5, netTargetProtForCascade / prescribedProtInTarget));
           protAdjustableItems.forEach(it => {
             const nextG = Math.max(10, Math.round(it.prescribedGrams * ratioP));
             if (nextG !== it.grams) {
               it.grams = nextG;
+              it.autoAdjusted = true;
+              cascadeAppliedCount++;
+            }
+          });
+        }
+      }
+
+      // 3º: Se a projeção calórica total do dia estourar a meta (ex.: devido a excesso de gordura ou arredondamentos),
+      // reduz proporcionalmente os itens ajustáveis (priorizando carboidratos e depois proteínas) até convergir para goals.kcal
+      let simDay = { kcal: 0, p: 0, c: 0, g: 0 };
+      profile.dailyMeals.forEach(m => {
+        m.items.forEach(it => {
+          const mac = calcItemMacros(it.foodId, it.grams);
+          simDay.kcal += mac.kcal;
+          simDay.p += mac.p;
+          simDay.c += mac.c;
+          simDay.g += mac.g;
+        });
+      });
+
+      let excessKcal = simDay.kcal - profile.goals.kcal;
+      if (excessKcal > 5) {
+        const allTargetAdjustable = [...carbAdjustableItems, ...protAdjustableItems];
+        const adjustableKcal = allTargetAdjustable.reduce((sum, it) => {
+          return sum + calcItemMacros(it.foodId, it.grams).kcal;
+        }, 0);
+
+        if (adjustableKcal > 0) {
+          const kcalScale = Math.max(0.15, (adjustableKcal - excessKcal) / adjustableKcal);
+          allTargetAdjustable.forEach(it => {
+            const reducedG = Math.max(10, Math.round(it.grams * kcalScale));
+            if (reducedG !== it.grams) {
+              it.grams = reducedG;
               it.autoAdjusted = true;
               cascadeAppliedCount++;
             }
@@ -7445,12 +7657,82 @@
     renderTacoList();
   }
 
-  function deleteCustomFood(foodId) {
-    if (confirm('Remover este alimento personalizado da tabela?')) {
-      appData.customFoods = appData.customFoods.filter(f => f.id !== foodId);
-      saveAppData();
-      renderTacoList();
+  function openEditFoodModal(foodId) {
+    const food = getAllFoods(true).find(f => f.id === foodId);
+    if (!food) return;
+    document.getElementById('ef-id').value = food.id;
+    document.getElementById('ef-subtitle').textContent = food.isCustom
+      ? 'Alimento cadastrado manualmente • Edição direta por 100g'
+      : 'Item da base TACO • Edição salva como preferência na nuvem';
+    document.getElementById('ef-name').value = food.name;
+    document.getElementById('ef-cat').value = food.cat || 'cereais_raizes';
+    document.getElementById('ef-kcal').value = food.kcal;
+    document.getElementById('ef-p').value = food.p;
+    document.getElementById('ef-c').value = food.c;
+    document.getElementById('ef-g').value = food.g;
+    document.getElementById('edit-food-modal').classList.add('open');
+  }
+
+  function saveEditedFood() {
+    const foodId = document.getElementById('ef-id').value;
+    const name = document.getElementById('ef-name').value.trim();
+    if (!foodId || !name) {
+      alert('Informe o nome do alimento.');
+      return;
     }
+
+    const updatedFields = {
+      name,
+      cat: document.getElementById('ef-cat').value,
+      kcal: Math.max(0, Number(document.getElementById('ef-kcal').value) || 0),
+      p: Math.max(0, Number(document.getElementById('ef-p').value) || 0),
+      c: Math.max(0, Number(document.getElementById('ef-c').value) || 0),
+      g: Math.max(0, Number(document.getElementById('ef-g').value) || 0)
+    };
+
+    const customIdx = (appData.customFoods || []).findIndex(f => f.id === foodId);
+    if (customIdx !== -1) {
+      appData.customFoods[customIdx] = { ...appData.customFoods[customIdx], ...updatedFields };
+    } else {
+      if (!appData.foodOverrides || typeof appData.foodOverrides !== 'object') {
+        appData.foodOverrides = {};
+      }
+      appData.foodOverrides[foodId] = { ...(appData.foodOverrides[foodId] || {}), ...updatedFields };
+    }
+
+    saveAppData();
+    closeModal('edit-food-modal');
+    renderTacoList();
+    renderDashboard();
+  }
+
+  function removeTableFoodItem(foodId) {
+    const food = getAllFoods(true).find(f => f.id === foodId);
+    if (!food) return;
+
+    const isCustomItem = (appData.customFoods || []).some(f => f.id === foodId);
+    if (isCustomItem) {
+      if (!confirm(`Excluir permanentemente o alimento cadastrado "${food.name}"?`)) return;
+      appData.customFoods = appData.customFoods.filter(f => f.id !== foodId);
+    } else {
+      if (!confirm(`Ocultar "${food.name}" da lista de alimentos? Você poderá restaurá-lo depois na aba Ocultos.`)) return;
+      if (!Array.isArray(appData.hiddenFoodIds)) appData.hiddenFoodIds = [];
+      if (!appData.hiddenFoodIds.includes(foodId)) {
+        appData.hiddenFoodIds.push(foodId);
+      }
+    }
+
+    saveAppData();
+    renderTacoList();
+    renderDashboard();
+  }
+
+  function restoreHiddenFoodItem(foodId) {
+    if (!Array.isArray(appData.hiddenFoodIds)) return;
+    appData.hiddenFoodIds = appData.hiddenFoodIds.filter(id => id !== foodId);
+    saveAppData();
+    renderTacoList();
+    renderDashboard();
   }
 
   function renderDashboard() {
@@ -7646,6 +7928,7 @@
           </div>
           <div class="food-list">${itemsHtml}</div>
           ${completedSummaryHtml}
+          ${(isLastMeal && !meal.done) ? (buildSmartCloserSuggestions(profile, projectedFullDay, mIdx) || '') : ''}
           <div class="meal-footer">
             <button class="btn-add-dashed" onclick="openLooseItemModal(${mIdx})">+ Alimento Avulso</button>
             ${btnHtml}
@@ -7664,6 +7947,121 @@
 
     renderBasePlanEditor();
     renderHistoryView();
+  }
+
+  function buildSmartCloserSuggestions(profile, projectedFullDay, mIdx) {
+    const defKcal = Math.round(profile.goals.kcal - projectedFullDay.kcal);
+    const defP = +(profile.goals.p - projectedFullDay.p).toFixed(1);
+    const defC = +(profile.goals.c - projectedFullDay.c).toFixed(1);
+    const defG = +(profile.goals.g - projectedFullDay.g).toFixed(1);
+
+    // Só sugere quando há déficit relevante de calorias ou macros na projeção final do dia
+    if (defKcal <= 35 && defP <= 4 && defC <= 5 && defG <= 4) {
+      return null;
+    }
+
+    // Coleta IDs de alimentos habituais do Plano Base e Histórico do perfil ativo
+    const usualIds = new Set();
+    (profile.baseMeals || []).forEach(m => (m.items || []).forEach(it => usualIds.add(it.foodId)));
+    (profile.dailyMeals || []).forEach(m => (m.items || []).forEach(it => usualIds.add(it.foodId)));
+
+    const allFoods = getAllFoods(false);
+    const usualFoods = allFoods.filter(f => usualIds.has(f.id));
+    const pool = usualFoods.length > 0 ? usualFoods : allFoods;
+
+    // Determina qual macro precisa ser priorizado sem estourar outros macros já próximos/acima da meta
+    const carbNearLimit = projectedFullDay.c >= profile.goals.c - 4;
+    const protNearLimit = projectedFullDay.p >= profile.goals.p - 4;
+    const fatNearLimit = projectedFullDay.g >= profile.goals.g - 3;
+
+    let candidates = [];
+    if (defG > 3 && (carbNearLimit || defC <= 4)) {
+      candidates = pool.filter(f => f.g >= 15 && (!carbNearLimit || f.c <= 10) && (!protNearLimit || f.p <= 10));
+      if (candidates.length === 0) candidates = allFoods.filter(f => f.g >= 50);
+    } else if (defP > 4 && (carbNearLimit || defC <= 4)) {
+      candidates = pool.filter(f => f.p >= 15 && (!carbNearLimit || f.c <= 8) && (!fatNearLimit || f.g <= 8));
+      if (candidates.length === 0) candidates = allFoods.filter(f => f.p >= 25);
+    } else if (defC > 5) {
+      candidates = pool.filter(f => f.c >= 18 && (!protNearLimit || f.p <= 8) && (!fatNearLimit || f.g <= 6));
+      if (candidates.length === 0) candidates = allFoods.filter(f => f.c >= 25);
+    } else {
+      candidates = pool.filter(f => f.kcal >= 80);
+    }
+
+    const suggestions = [];
+    candidates.slice(0, 3).forEach(f => {
+      let grams = 20;
+      if (defG > 3 && f.g > 5) {
+        const maxByFat = Math.round((defG / f.g) * 100);
+        const maxByKcal = defKcal > 0 && f.kcal > 0 ? Math.round((defKcal / f.kcal) * 100) : maxByFat;
+        grams = Math.max(5, Math.min(maxByFat, maxByKcal || maxByFat));
+      } else if (defP > 4 && f.p > 5) {
+        const maxByProt = Math.round((defP / f.p) * 100);
+        const maxByKcal = defKcal > 0 && f.kcal > 0 ? Math.round((defKcal / f.kcal) * 100) : maxByProt;
+        grams = Math.max(5, Math.min(maxByProt, maxByKcal || maxByProt));
+      } else if (defC > 5 && f.c > 5) {
+        const maxByCarb = Math.round((defC / f.c) * 100);
+        const maxByKcal = defKcal > 0 && f.kcal > 0 ? Math.round((defKcal / f.kcal) * 100) : maxByCarb;
+        grams = Math.max(5, Math.min(maxByCarb, maxByKcal || maxByCarb));
+      } else if (defKcal > 0 && f.kcal > 0) {
+        grams = Math.max(5, Math.round((defKcal / f.kcal) * 100));
+      }
+
+      const mac = calcItemMacros(f.id, grams);
+      suggestions.push({
+        foodId: f.id,
+        foodName: f.name,
+        grams,
+        mac
+      });
+    });
+
+    if (suggestions.length === 0) return null;
+
+    const reasonParts = [];
+    if (defKcal > 35) reasonParts.push(`${defKcal} kcal`);
+    if (defG > 3) reasonParts.push(`${defG.toFixed(0)}g G`);
+    if (defP > 4) reasonParts.push(`${defP.toFixed(0)}g P`);
+    if (defC > 5) reasonParts.push(`${defC.toFixed(0)}g C`);
+
+    const rowsHtml = suggestions.map(s => `
+      <div class="closer-suggestion-row">
+        <div>
+          <div style="font-weight: 600;">${s.foodName} (${s.grams}g)</div>
+          <div style="font-size: 11px; color: var(--text-muted);">+${s.mac.kcal} kcal • P: ${s.mac.p}g • C: ${s.mac.c}g • G: ${s.mac.g}g</div>
+        </div>
+        <button type="button" class="closer-add-btn" onclick="applySmartCloserSuggestion(${mIdx}, '${s.foodId}', ${s.grams})">+ Adicionar</button>
+      </div>
+    `).join('');
+
+    return `
+      <div class="closer-box">
+        <div class="closer-header">
+          <span>💡 Sugestão para fechar o dia (faltam ${reasonParts.join(' • ')})</span>
+        </div>
+        ${rowsHtml}
+      </div>
+    `;
+  }
+
+  function applySmartCloserSuggestion(mIdx, foodId, grams) {
+    const profile = appData.profiles[appData.activeProfile];
+    const meal = profile.dailyMeals[mIdx];
+    if (!meal) return;
+
+    meal.items.push({
+      foodId,
+      grams: Math.max(5, Number(grams) || 10),
+      prescribedFoodId: foodId,
+      prescribedGrams: 0,
+      manualOverride: true,
+      autoAdjusted: false,
+      intraAdjusted: false,
+      isAvulso: true
+    });
+
+    saveAppData();
+    renderDashboard();
   }
 
   function toggleLastMealQuickAdjust() {
@@ -8459,43 +8857,55 @@
   }
 
   function renderTacoList() {
-    const q = (document.getElementById('taco-search').value || '').toLowerCase();
+    const q = normalizeSearchText((document.getElementById('taco-search').value || '').trim());
     const list = document.getElementById('taco-list');
-    const all = getAllFoods();
-    document.getElementById('taco-header-title').textContent = `Tabela TACO (${all.length} itens)`;
+    const hiddenCount = getHiddenFoodIds().length;
+    const hiddenChip = document.getElementById('chip-hidden-foods');
+    if (hiddenChip) hiddenChip.textContent = `🙈 Ocultos (${hiddenCount})`;
 
-    const filtered = all.filter(f => {
+    const includeHidden = (currentTacoFilter === 'hidden_only');
+    const sourceList = getAllFoods(includeHidden);
+    const activeCount = getAllFoods(false).length;
+    document.getElementById('taco-header-title').textContent = includeHidden
+      ? `Alimentos Ocultos (${hiddenCount})`
+      : `Tabela TACO (${activeCount} itens)`;
+
+    const filtered = sourceList.filter(f => {
       const matchCat = currentTacoFilter === 'all'
         ? true
         : currentTacoFilter === 'custom_only'
           ? Boolean(f.isCustom)
-          : f.cat === currentTacoFilter;
-      const matchQuery = f.name.toLowerCase().includes(q);
+          : currentTacoFilter === 'hidden_only'
+            ? Boolean(f.isHidden)
+            : f.cat === currentTacoFilter;
+      const matchQuery = !q || normalizeSearchText(f.name).includes(q);
       return matchCat && matchQuery;
     });
 
     if (filtered.length === 0) {
-      list.innerHTML = `<div style="text-align:center; color: var(--text-muted); font-size: 13px; padding: 24px;">Nenhum alimento encontrado. Use o botão <strong>+ Novo Alimento</strong> acima para cadastrar manualmente.</div>`;
+      list.innerHTML = `<div style="text-align:center; color: var(--text-muted); font-size: 13px; padding: 24px;">Nenhum alimento encontrado nesta visualização.</div>`;
       return;
     }
 
     list.innerHTML = filtered.map(f => {
       const customBadge = f.isCustom ? `<span class="custom-food-tag">⭐ Cadastrado</span>` : '';
-      const delBtn = f.isCustom
-        ? `<button class="btn-danger-ghost" style="padding: 4px 8px; font-size: 11px;" onclick="deleteCustomFood('${f.id}')">Excluir</button>`
-        : '';
+      const editedBadge = f.isEdited ? `<span class="adjusted-tag">✎ Editado</span>` : '';
+      const actionButtons = f.isHidden
+        ? `<button class="taco-mini-btn" onclick="restoreHiddenFoodItem('${f.id}')">↩ Restaurar</button>`
+        : `<button class="taco-mini-btn" onclick="openEditFoodModal('${f.id}')" title="Editar alimento">✏️</button>
+           <button class="btn-danger-ghost" style="padding: 5px 8px; font-size: 11px;" onclick="removeTableFoodItem('${f.id}')" title="Excluir/Ocultar alimento">🗑</button>`;
 
       return `
         <div class="taco-item">
           <div>
             <div style="font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-              ${f.name} ${customBadge}
+              ${f.name} ${customBadge} ${editedBadge}
             </div>
             <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">100g: P ${f.p}g • C ${f.c}g • G ${f.g}g</div>
           </div>
-          <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+          <div class="taco-actions-group">
             <span class="grams-pill">${f.kcal} kcal</span>
-            ${delBtn}
+            ${actionButtons}
           </div>
         </div>
       `;
