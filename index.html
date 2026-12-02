@@ -1529,9 +1529,17 @@
         <input type="text" class="form-input" id="new-user-name" placeholder="Ex: Carlos">
       </div>
       <div class="form-group">
-        <label class="form-label">Objetivo / Estratégia</label>
-        <input type="text" class="form-input" id="new-user-desc" placeholder="Ex: Emagrecimento">
+        <label class="form-label">Sexo (Metas de Vitaminas/Minerais)</label>
+        <select class="form-select" id="new-user-sex">
+          <option value="male">Homem</option>
+          <option value="female">Mulher</option>
+        </select>
       </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Objetivo / Estratégia</label>
+      <input type="text" class="form-input" id="new-user-desc" placeholder="Ex: Emagrecimento">
     </div>
 
     <div class="grid-2">
@@ -1669,6 +1677,26 @@
       <div class="form-group">
         <label class="form-label">Gorduras Totais na porção (g)</label>
         <input type="number" step="0.1" class="form-input" id="cf-g" placeholder="Ex: 6.5" oninput="updateCustomFoodCalc()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ferro na porção (mg)</label>
+        <input type="number" step="0.1" class="form-input" id="cf-fe" placeholder="Ex: 1.5">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Magnésio na porção (mg)</label>
+        <input type="number" step="0.1" class="form-input" id="cf-mg" placeholder="Ex: 35">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Zinco na porção (mg)</label>
+        <input type="number" step="0.1" class="form-input" id="cf-zn" placeholder="Ex: 1.2">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Vitamina C na porção (mg)</label>
+        <input type="number" step="0.1" class="form-input" id="cf-vitc" placeholder="Ex: 10">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Vitamina D na porção (mcg)</label>
+        <input type="number" step="0.1" class="form-input" id="cf-vitd" placeholder="Ex: 1.0">
       </div>
     </div>
 
@@ -1863,9 +1891,17 @@
         <input type="text" class="form-input" id="goal-input-name">
       </div>
       <div class="form-group">
-        <label class="form-label">Descrição / Estratégia</label>
-        <input type="text" class="form-input" id="goal-input-desc">
+        <label class="form-label">Sexo (Para Metas de Vitaminas e Minerais)</label>
+        <select class="form-select" id="goal-input-sex">
+          <option value="male">Homem</option>
+          <option value="female">Mulher</option>
+        </select>
       </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Descrição / Estratégia</label>
+      <input type="text" class="form-input" id="goal-input-desc">
     </div>
 
     <div class="grid-2">
@@ -1936,6 +1972,49 @@
     <div class="sheet-actions" style="grid-template-columns: 1fr 1.5fr;">
       <button class="btn-ghost" onclick="closeModal('vit-config-modal')">Fechar</button>
       <button class="btn-primary" onclick="saveVitaminGoalsFromModal()">Salvar Metas</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- BOTTOM SHEET VIT-3: EDITAR VITAMINA / MINERAL INDIVIDUAL -->
+<div class="modal-backdrop" id="edit-single-vit-modal" onclick="closeModalOnBackdrop(event, 'edit-single-vit-modal')">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <h3 class="sheet-title">✏️ Editar Vitamina / Nutriente</h3>
+    <p class="sheet-subtitle">Altere o nome, unidade, meta diária deste perfil e fontes principais</p>
+
+    <input type="hidden" id="evit-id">
+
+    <div class="form-group">
+      <label class="form-label">Nome da Vitamina / Mineral</label>
+      <input type="text" class="form-input" id="evit-name">
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">Unidade</label>
+        <select class="form-select" id="evit-unit">
+          <option value="mg">mg (miligramas)</option>
+          <option value="mcg">mcg (microgramas)</option>
+          <option value="UI">UI (Unidades Internacionais)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Meta Diária (Perfil Atual)</label>
+        <input type="number" step="0.1" class="form-input" id="evit-target">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Principais Fontes Naturais</label>
+      <input type="text" class="form-input" id="evit-sources" placeholder="Ex: Carnes, ovos, feijão...">
+    </div>
+
+    <div class="sheet-actions" style="grid-template-columns: 1fr 1fr 1.6fr;">
+      <button type="button" class="btn-danger-ghost" onclick="deleteFromEditSingleVitModal()">Excluir</button>
+      <button type="button" class="btn-ghost" onclick="closeModal('edit-single-vit-modal')">Cancelar</button>
+      <button type="button" class="btn-primary" onclick="saveSingleVitaminEdit()">Salvar</button>
     </div>
   </div>
 </div>
@@ -6985,6 +7064,7 @@
   const DEFAULT_PROFILES = {
     jean: {
       name: 'Jean',
+      sex: 'male',
       desc: 'Recomposição / Hipertrofia • 2,4g prot/kg',
       goals: { kcal: 2460, p: 204, c: 264, g: 65 },
       baseMeals: [
@@ -7030,6 +7110,7 @@
     },
     andreza: {
       name: 'Andreza',
+      sex: 'female',
       desc: 'Prescrição Guilherme Echamende • Déficit',
       goals: { kcal: 1459, p: 128, c: 149, g: 43 },
       baseMeals: [
@@ -7168,6 +7249,8 @@
           foodOverrides: cleanData.foodOverrides || {},
           hiddenFoodIds: cleanData.hiddenFoodIds || [],
           customVitamins: cleanData.customVitamins || [],
+          hiddenVitaminIds: cleanData.hiddenVitaminIds || [],
+          vitaminOverrides: cleanData.vitaminOverrides || {},
           [`profiles.${activeKey}`]: cleanData.profiles[activeKey]
         };
 
@@ -7902,6 +7985,7 @@
       return;
     }
 
+    const sex = document.getElementById('new-user-sex')?.value || 'male';
     const desc = document.getElementById('new-user-desc').value.trim() || 'Plano Individual';
     const kcal = Math.max(500, Number(document.getElementById('new-user-kcal').value) || 2000);
     const p = Math.max(10, Number(document.getElementById('new-user-p').value) || 150);
@@ -7922,6 +8006,7 @@
 
     appData.profiles[newKey] = {
       name,
+      sex,
       desc,
       goals: { kcal, p, c, g },
       baseMeals: sortMealsByTime(initialBaseMeals),
@@ -7986,6 +8071,20 @@
     const cat = document.getElementById('cf-cat').value;
     const norm = getNormalizedCustomFoodValues();
 
+    const portionCf = Math.max(1, Number(document.getElementById('cf-portion').value) || 100);
+    const factorCf = 100 / portionCf;
+    const microInput = {};
+    const feVal = +((Number(document.getElementById('cf-fe')?.value) || 0) * factorCf).toFixed(2);
+    const mgVal = +((Number(document.getElementById('cf-mg')?.value) || 0) * factorCf).toFixed(1);
+    const znVal = +((Number(document.getElementById('cf-zn')?.value) || 0) * factorCf).toFixed(2);
+    const vitcVal = +((Number(document.getElementById('cf-vitc')?.value) || 0) * factorCf).toFixed(1);
+    const vitdVal = +((Number(document.getElementById('cf-vitd')?.value) || 0) * factorCf).toFixed(2);
+    if (feVal > 0) microInput.min_fe = feVal;
+    if (mgVal > 0) microInput.min_mg = mgVal;
+    if (znVal > 0) microInput.min_zn = znVal;
+    if (vitcVal > 0) microInput.vit_c = vitcVal;
+    if (vitdVal > 0) microInput.vit_d = vitdVal;
+
     appData.customFoods.unshift({
       id: 'custom_' + Date.now(),
       name,
@@ -7994,6 +8093,7 @@
       c: norm.c,
       g: norm.g,
       cat,
+      micronutrients: microInput,
       isCustom: true
     });
 
@@ -9192,9 +9292,17 @@
     renderDashboard();
   }
 
+  function getProfileSex(profile) {
+    if (profile && (profile.sex === 'male' || profile.sex === 'female')) return profile.sex;
+    return appData.activeProfile === 'andreza' ? 'female' : 'male';
+  }
+
   function openGoalsModal() {
     const p = appData.profiles[appData.activeProfile];
     document.getElementById('goal-input-name').value = p.name;
+    if (document.getElementById('goal-input-sex')) {
+      document.getElementById('goal-input-sex').value = getProfileSex(p);
+    }
     document.getElementById('goal-input-desc').value = p.desc;
     document.getElementById('goal-input-kcal').value = p.goals.kcal;
     document.getElementById('goal-input-p').value = p.goals.p;
@@ -9205,8 +9313,15 @@
 
   function saveProfileGoals() {
     const p = appData.profiles[appData.activeProfile];
+    const prevSex = getProfileSex(p);
+    const nextSex = document.getElementById('goal-input-sex')?.value || prevSex;
     p.name = document.getElementById('goal-input-name').value.trim() || p.name;
+    p.sex = nextSex;
     p.desc = document.getElementById('goal-input-desc').value.trim() || p.desc;
+    // Se o usuário alterou o sexo do perfil, limpa eventuais metas manuais antigas para aplicar os valores RDA do novo sexo
+    if (nextSex !== prevSex && p.vitaminGoals) {
+      p.vitaminGoals = {};
+    }
     p.goals.kcal = Number(document.getElementById('goal-input-kcal').value) || p.goals.kcal;
     p.goals.p = Number(document.getElementById('goal-input-p').value) || p.goals.p;
     p.goals.c = Number(document.getElementById('goal-input-c').value) || p.goals.c;
@@ -9293,6 +9408,9 @@
               ${f.name} ${customBadge} ${editedBadge}
             </div>
             <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">100g: P ${f.p}g • C ${f.c}g • G ${f.g}g</div>
+            <div style="font-size: 11px; color: var(--primary); margin-top: 2px;">
+              Micros (100g): Fe ${Number(getFoodVitamins100g(f.id).min_fe || 0).toFixed(1)}mg • Mg ${Math.round(getFoodVitamins100g(f.id).min_mg || 0)}mg • Zn ${Number(getFoodVitamins100g(f.id).min_zn || 0).toFixed(1)}mg • Vit C ${Math.round(getFoodVitamins100g(f.id).vit_c || 0)}mg • Vit D ${Number(getFoodVitamins100g(f.id).vit_d || 0).toFixed(1)}mcg
+            </div>
           </div>
           <div class="taco-actions-group">
             <span class="grams-pill">${f.kcal} kcal</span>
@@ -9378,73 +9496,114 @@
   // MÓDULO DE CONTROLE DE VITAMINAS (RDA PADRÃO + DENSIDADE POR ALIMENTO TACO)
   // ============================================================================
   const DEFAULT_VITAMIN_CATALOG = [
-    { id: 'vit_a',   name: 'Vitamina A (Retinol)',     unit: 'mcg', rdaMale: 900, rdaFemale: 700, color: '#f59e0b', sourcesHint: 'Ovo inteiro, mamão, cenoura, fígado, leite integral' },
-    { id: 'vit_b1',  name: 'Vitamina B1 (Tiamina)',    unit: 'mg',  rdaMale: 1.2, rdaFemale: 1.1, color: '#3b82f6', sourcesHint: 'Feijão, aveia, carne suína, pão integral, arroz' },
-    { id: 'vit_b2',  name: 'Vitamina B2 (Riboflavina)',unit: 'mg',  rdaMale: 1.3, rdaFemale: 1.1, color: '#6366f1', sourcesHint: 'Ovos, leite, iogurte, queijo muçarela, peito de frango' },
-    { id: 'vit_b3',  name: 'Vitamina B3 (Niacina)',    unit: 'mg',  rdaMale: 16,  rdaFemale: 14,  color: '#0ea5e9', sourcesHint: 'Peito de frango, patinho bovino, atum, amendoim' },
-    { id: 'vit_b6',  name: 'Vitamina B6 (Piridoxina)', unit: 'mg',  rdaMale: 1.3, rdaFemale: 1.3, color: '#14b8a6', sourcesHint: 'Banana prata, peito de frango, patinho, batata' },
-    { id: 'vit_b9',  name: 'Vitamina B9 (Folato)',     unit: 'mcg', rdaMale: 400, rdaFemale: 400, color: '#10b981', sourcesHint: 'Feijão preto/carioca, brócolis, espinafre, mamão, beterraba' },
-    { id: 'vit_b12', name: 'Vitamina B12 (Cobalamina)',unit: 'mcg', rdaMale: 2.4, rdaFemale: 2.4, color: '#8b5cf6', sourcesHint: 'Carnes bovinas, peito de frango, ovos, queijos, leite' },
-    { id: 'vit_c',   name: 'Vitamina C (Ác. Ascórbico)',unit: 'mg', rdaMale: 90,  rdaFemale: 75,  color: '#22c55e', sourcesHint: 'Laranja, tangerina, mamão, morango, brócolis, banana' },
-    { id: 'vit_d',   name: 'Vitamina D3 (Calciferol)', unit: 'mcg', rdaMale: 15,  rdaFemale: 15,  color: '#eab308', sourcesHint: 'Ovos inteiros, salmão, sardinha, leite fortificado / sol' },
-    { id: 'vit_e',   name: 'Vitamina E (Tocoferol)',   unit: 'mg',  rdaMale: 15,  rdaFemale: 15,  color: '#ec4899', sourcesHint: 'Azeite de oliva, pasta de amendoim, castanhas, abacate' },
-    { id: 'vit_k',   name: 'Vitamina K (Filoquinona)', unit: 'mcg', rdaMale: 120, rdaFemale: 90,  color: '#06b6d4', sourcesHint: 'Brócolis, couve, rúcula, azeite de oliva, ovos' }
+    { id: 'vit_a',   name: 'Vitamina A (Retinol)',     unit: 'mcg', rdaMale: 900,  rdaFemale: 700,  color: '#f59e0b', sourcesHint: 'Ovo inteiro, mamão, cenoura, fígado, leite integral' },
+    { id: 'vit_b1',  name: 'Vitamina B1 (Tiamina)',    unit: 'mg',  rdaMale: 1.2,  rdaFemale: 1.1,  color: '#3b82f6', sourcesHint: 'Feijão, aveia, carne suína, pão integral, arroz' },
+    { id: 'vit_b2',  name: 'Vitamina B2 (Riboflavina)',unit: 'mg',  rdaMale: 1.3,  rdaFemale: 1.1,  color: '#6366f1', sourcesHint: 'Ovos, leite, iogurte, queijo muçarela, peito de frango' },
+    { id: 'vit_b3',  name: 'Vitamina B3 (Niacina)',    unit: 'mg',  rdaMale: 16,   rdaFemale: 14,   color: '#0ea5e9', sourcesHint: 'Peito de frango, patinho bovino, atum, amendoim' },
+    { id: 'vit_b6',  name: 'Vitamina B6 (Piridoxina)', unit: 'mg',  rdaMale: 1.3,  rdaFemale: 1.3,  color: '#14b8a6', sourcesHint: 'Banana prata, peito de frango, patinho, batata' },
+    { id: 'vit_b9',  name: 'Vitamina B9 (Folato)',     unit: 'mcg', rdaMale: 400,  rdaFemale: 400,  color: '#10b981', sourcesHint: 'Feijão preto/carioca, brócolis, espinafre, mamão, beterraba' },
+    { id: 'vit_b12', name: 'Vitamina B12 (Cobalamina)',unit: 'mcg', rdaMale: 2.4,  rdaFemale: 2.4,  color: '#8b5cf6', sourcesHint: 'Carnes bovinas, peito de frango, ovos, queijos, leite' },
+    { id: 'vit_c',   name: 'Vitamina C (Ác. Ascórbico)',unit: 'mg',  rdaMale: 90,   rdaFemale: 75,   color: '#22c55e', sourcesHint: 'Laranja, tangerina, mamão, morango, brócolis, banana' },
+    { id: 'vit_d',   name: 'Vitamina D3 (Calciferol)', unit: 'mcg', rdaMale: 15,   rdaFemale: 15,   color: '#eab308', sourcesHint: 'Ovos inteiros, salmão, sardinha, leite fortificado / sol' },
+    { id: 'vit_e',   name: 'Vitamina E (Tocoferol)',   unit: 'mg',  rdaMale: 15,   rdaFemale: 15,   color: '#ec4899', sourcesHint: 'Azeite de oliva, pasta de amendoim, castanhas, abacate' },
+    { id: 'vit_k',   name: 'Vitamina K (Filoquinona)', unit: 'mcg', rdaMale: 120,  rdaFemale: 90,   color: '#06b6d4', sourcesHint: 'Brócolis, couve, rúcula, azeite de oliva, ovos' },
+    { id: 'min_fe',  name: 'Ferro (Mineral)',          unit: 'mg',  rdaMale: 8,    rdaFemale: 18,   color: '#ef4444', sourcesHint: 'Patinho bovino, feijão preto/carioca, aveia, lentilha' },
+    { id: 'min_mg',  name: 'Magnésio (Mineral)',       unit: 'mg',  rdaMale: 420,  rdaFemale: 320,  color: '#14b8a6', sourcesHint: 'Aveia, feijão, banana, abacate, castanhas, sementes' },
+    { id: 'min_zn',  name: 'Zinco (Mineral)',          unit: 'mg',  rdaMale: 11,   rdaFemale: 8,    color: '#a855f7', sourcesHint: 'Patinho bovino, frango, ovos, queijos, feijão' },
+    { id: 'min_ca',  name: 'Cálcio (Mineral)',         unit: 'mg',  rdaMale: 1000, rdaFemale: 1000, color: '#38bdf8', sourcesHint: 'Leite, queijo muçarela, iogurte, brócolis, couve' },
+    { id: 'min_k',   name: 'Potássio (Mineral)',       unit: 'mg',  rdaMale: 3400, rdaFemale: 2600, color: '#84cc16', sourcesHint: 'Banana prata, mandioca, batata-doce, abacate, feijão' }
   ];
 
   // Teores médios por 100g (TACO / USDA) para alimentos habituais e principais fontes naturais
   const FOOD_VITAMIN_PER_100G = {
-    ovo:             { vit_a: 160, vit_b1: 0.07, vit_b2: 0.45, vit_b3: 0.1,  vit_b6: 0.17, vit_b9: 47,  vit_b12: 1.1, vit_c: 0,  vit_d: 2.0, vit_e: 1.05, vit_k: 0.3 },
-    frango_peito:    { vit_a: 9,   vit_b1: 0.08, vit_b2: 0.12, vit_b3: 13.7, vit_b6: 0.60, vit_b9: 4,   vit_b12: 0.3, vit_c: 0,  vit_d: 0.1, vit_e: 0.3,  vit_k: 0.3 },
-    patinho:         { vit_a: 2,   vit_b1: 0.09, vit_b2: 0.22, vit_b3: 6.5,  vit_b6: 0.48, vit_b9: 9,   vit_b12: 2.6, vit_c: 0,  vit_d: 0.1, vit_e: 0.4,  vit_k: 1.6 },
-    arroz_branco:    { vit_a: 0,   vit_b1: 0.02, vit_b2: 0.01, vit_b3: 0.4,  vit_b6: 0.05, vit_b9: 3,   vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 0.04, vit_k: 0 },
-    feijao:          { vit_a: 0,   vit_b1: 0.16, vit_b2: 0.05, vit_b3: 0.6,  vit_b6: 0.11, vit_b9: 130, vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 0.2,  vit_k: 3.5 },
-    lg_3:            { vit_a: 0,   vit_b1: 0.18, vit_b2: 0.05, vit_b3: 0.5,  vit_b6: 0.07, vit_b9: 149, vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 0.2,  vit_k: 3.2 },
-    banana_prata:    { vit_a: 3,   vit_b1: 0.03, vit_b2: 0.07, vit_b3: 0.7,  vit_b6: 0.37, vit_b9: 20,  vit_b12: 0,   vit_c: 16, vit_d: 0,   vit_e: 0.1,  vit_k: 0.5 },
-    maca:            { vit_a: 3,   vit_b1: 0.02, vit_b2: 0.03, vit_b3: 0.1,  vit_b6: 0.04, vit_b9: 3,   vit_b12: 0,   vit_c: 5,  vit_d: 0,   vit_e: 0.18, vit_k: 2.2 },
-    fr_8:            { vit_a: 47,  vit_b1: 0.02, vit_b2: 0.03, vit_b3: 0.4,  vit_b6: 0.04, vit_b9: 37,  vit_b12: 0,   vit_c: 61, vit_d: 0,   vit_e: 0.3,  vit_k: 2.6 },
-    fr_10:           { vit_a: 11,  vit_b1: 0.09, vit_b2: 0.04, vit_b3: 0.3,  vit_b6: 0.06, vit_b9: 30,  vit_b12: 0,   vit_c: 53, vit_d: 0,   vit_e: 0.18, vit_k: 0 },
-    fr_20:           { vit_a: 7,   vit_b1: 0.07, vit_b2: 0.13, vit_b3: 1.7,  vit_b6: 0.26, vit_b9: 81,  vit_b12: 0,   vit_c: 10, vit_d: 0,   vit_e: 2.07, vit_k: 21 },
-    mussarela:       { vit_a: 195, vit_b1: 0.03, vit_b2: 0.28, vit_b3: 0.1,  vit_b6: 0.07, vit_b9: 7,   vit_b12: 2.3, vit_c: 0,  vit_d: 0.4, vit_e: 0.2,  vit_k: 2.3 },
-    lt_25:           { vit_a: 46,  vit_b1: 0.04, vit_b2: 0.18, vit_b3: 0.1,  vit_b6: 0.04, vit_b9: 5,   vit_b12: 0.45,vit_c: 0,  vit_d: 1.2, vit_e: 0.07, vit_k: 0.3 },
-    iogurte_natural: { vit_a: 2,   vit_b1: 0.04, vit_b2: 0.21, vit_b3: 0.1,  vit_b6: 0.05, vit_b9: 11,  vit_b12: 0.56,vit_c: 1,  vit_d: 0,   vit_e: 0.01, vit_k: 0.2 },
-    aveia_flocos:    { vit_a: 0,   vit_b1: 0.46, vit_b2: 0.14, vit_b3: 1.1,  vit_b6: 0.12, vit_b9: 32,  vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 0.42, vit_k: 2.0 },
-    pao_frances:     { vit_a: 0,   vit_b1: 0.14, vit_b2: 0.08, vit_b3: 1.5,  vit_b6: 0.04, vit_b9: 95,  vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 0.2,  vit_k: 1.5 },
-    pao_forma_int:   { vit_a: 0,   vit_b1: 0.35, vit_b2: 0.15, vit_b3: 4.0,  vit_b6: 0.21, vit_b9: 50,  vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 1.3,  vit_k: 7.8 },
-    go_1:            { vit_a: 0,   vit_b1: 0,    vit_b2: 0,    vit_b3: 0,    vit_b6: 0,    vit_b9: 0,   vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 14.3, vit_k: 60.2 },
-    go_9:            { vit_a: 0,   vit_b1: 0.15, vit_b2: 0.11, vit_b3: 13.4, vit_b6: 0.44, vit_b9: 74,  vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 9.0,  vit_k: 0.6 },
-    hv_281:          { vit_a: 31,  vit_b1: 0.06, vit_b2: 0.12, vit_b3: 0.6,  vit_b6: 0.18, vit_b9: 65,  vit_b12: 0,   vit_c: 65, vit_d: 0,   vit_e: 0.78, vit_k: 102 },
-    hv_285:          { vit_a: 2,   vit_b1: 0.03, vit_b2: 0.04, vit_b3: 0.3,  vit_b6: 0.07, vit_b9: 80,  vit_b12: 0,   vit_c: 4,  vit_d: 0,   vit_e: 0.04, vit_k: 0.2 },
-    hv_283:          { vit_a: 835, vit_b1: 0.07, vit_b2: 0.06, vit_b3: 1.0,  vit_b6: 0.14, vit_b9: 19,  vit_b12: 0,   vit_c: 6,  vit_d: 0,   vit_e: 0.66, vit_k: 13.2 },
-    batata_doce:     { vit_a: 709, vit_b1: 0.08, vit_b2: 0.06, vit_b3: 0.6,  vit_b6: 0.21, vit_b9: 11,  vit_b12: 0,   vit_c: 13, vit_d: 0,   vit_e: 0.26, vit_k: 1.8 },
-    mandioca:        { vit_a: 1,   vit_b1: 0.04, vit_b2: 0.03, vit_b3: 0.6,  vit_b6: 0.08, vit_b9: 22,  vit_b12: 0,   vit_c: 15, vit_d: 0,   vit_e: 0.15, vit_k: 1.5 },
-    co_41:           { vit_a: 15,  vit_b1: 0.23, vit_b2: 0.38, vit_b3: 8.5,  vit_b6: 0.80, vit_b9: 26,  vit_b12: 3.2, vit_c: 0,  vit_d: 11.0,vit_e: 1.1,  vit_k: 0.1 },
-    whey:            { vit_a: 0,   vit_b1: 0.1,  vit_b2: 0.4,  vit_b3: 0.5,  vit_b6: 0.2,  vit_b9: 10,  vit_b12: 1.5, vit_c: 0,  vit_d: 0,   vit_e: 0,    vit_k: 0 }
+    ovo:             { vit_a: 160, vit_b1: 0.07, vit_b2: 0.45, vit_b3: 0.1,  vit_b6: 0.17, vit_b9: 47,  vit_b12: 1.1, vit_c: 0,  vit_d: 2.0, vit_e: 1.05, vit_k: 0.3,  min_fe: 1.8, min_mg: 12,  min_zn: 1.3, min_ca: 56,  min_k: 138 },
+    frango_peito:    { vit_a: 9,   vit_b1: 0.08, vit_b2: 0.12, vit_b3: 13.7, vit_b6: 0.60, vit_b9: 4,   vit_b12: 0.3, vit_c: 0,  vit_d: 0.1, vit_e: 0.3,  vit_k: 0.3,  min_fe: 1.0, min_mg: 29,  min_zn: 1.0, min_ca: 15,  min_k: 256 },
+    patinho:         { vit_a: 2,   vit_b1: 0.09, vit_b2: 0.22, vit_b3: 6.5,  vit_b6: 0.48, vit_b9: 9,   vit_b12: 2.6, vit_c: 0,  vit_d: 0.1, vit_e: 0.4,  vit_k: 1.6,  min_fe: 2.7, min_mg: 24,  min_zn: 5.4, min_ca: 12,  min_k: 340 },
+    arroz_branco:    { vit_a: 0,   vit_b1: 0.02, vit_b2: 0.01, vit_b3: 0.4,  vit_b6: 0.05, vit_b9: 3,   vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 0.04, vit_k: 0,    min_fe: 0.2, min_mg: 12,  min_zn: 0.5, min_ca: 10,  min_k: 35  },
+    feijao:          { vit_a: 0,   vit_b1: 0.16, vit_b2: 0.05, vit_b3: 0.6,  vit_b6: 0.11, vit_b9: 130, vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 0.2,  vit_k: 3.5,  min_fe: 1.5, min_mg: 44,  min_zn: 0.9, min_ca: 27,  min_k: 340 },
+    lg_3:            { vit_a: 0,   vit_b1: 0.18, vit_b2: 0.05, vit_b3: 0.5,  vit_b6: 0.07, vit_b9: 149, vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 0.2,  vit_k: 3.2,  min_fe: 1.5, min_mg: 48,  min_zn: 1.0, min_ca: 29,  min_k: 355 },
+    banana_prata:    { vit_a: 3,   vit_b1: 0.03, vit_b2: 0.07, vit_b3: 0.7,  vit_b6: 0.37, vit_b9: 20,  vit_b12: 0,   vit_c: 16, vit_d: 0,   vit_e: 0.1,  vit_k: 0.5,  min_fe: 0.4, min_mg: 27,  min_zn: 0.2, min_ca: 8,   min_k: 358 },
+    maca:            { vit_a: 3,   vit_b1: 0.02, vit_b2: 0.03, vit_b3: 0.1,  vit_b6: 0.04, vit_b9: 3,   vit_b12: 0,   vit_c: 5,  vit_d: 0,   vit_e: 0.18, vit_k: 2.2,  min_fe: 0.1, min_mg: 5,   min_zn: 0.0, min_ca: 6,   min_k: 107 },
+    fr_8:            { vit_a: 47,  vit_b1: 0.02, vit_b2: 0.03, vit_b3: 0.4,  vit_b6: 0.04, vit_b9: 37,  vit_b12: 0,   vit_c: 61, vit_d: 0,   vit_e: 0.3,  vit_k: 2.6,  min_fe: 0.3, min_mg: 21,  min_zn: 0.1, min_ca: 20,  min_k: 182 },
+    fr_10:           { vit_a: 11,  vit_b1: 0.09, vit_b2: 0.04, vit_b3: 0.3,  vit_b6: 0.06, vit_b9: 30,  vit_b12: 0,   vit_c: 53, vit_d: 0,   vit_e: 0.18, vit_k: 0,    min_fe: 0.1, min_mg: 10,  min_zn: 0.1, min_ca: 40,  min_k: 181 },
+    fr_20:           { vit_a: 7,   vit_b1: 0.07, vit_b2: 0.13, vit_b3: 1.7,  vit_b6: 0.26, vit_b9: 81,  vit_b12: 0,   vit_c: 10, vit_d: 0,   vit_e: 2.07, vit_k: 21,   min_fe: 0.6, min_mg: 29,  min_zn: 0.6, min_ca: 12,  min_k: 485 },
+    mussarela:       { vit_a: 195, vit_b1: 0.03, vit_b2: 0.28, vit_b3: 0.1,  vit_b6: 0.07, vit_b9: 7,   vit_b12: 2.3, vit_c: 0,  vit_d: 0.4, vit_e: 0.2,  vit_k: 2.3,  min_fe: 0.4, min_mg: 20,  min_zn: 2.9, min_ca: 505, min_k: 76  },
+    lt_25:           { vit_a: 46,  vit_b1: 0.04, vit_b2: 0.18, vit_b3: 0.1,  vit_b6: 0.04, vit_b9: 5,   vit_b12: 0.45,vit_c: 0,  vit_d: 1.2, vit_e: 0.07, vit_k: 0.3,  min_fe: 0.1, min_mg: 11,  min_zn: 0.4, min_ca: 113, min_k: 143 },
+    iogurte_natural: { vit_a: 2,   vit_b1: 0.04, vit_b2: 0.21, vit_b3: 0.1,  vit_b6: 0.05, vit_b9: 11,  vit_b12: 0.56,vit_c: 1,  vit_d: 0,   vit_e: 0.01, vit_k: 0.2,  min_fe: 0.1, min_mg: 14,  min_zn: 0.5, min_ca: 143, min_k: 186 },
+    aveia_flocos:    { vit_a: 0,   vit_b1: 0.46, vit_b2: 0.14, vit_b3: 1.1,  vit_b6: 0.12, vit_b9: 32,  vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 0.42, vit_k: 2.0,  min_fe: 4.5, min_mg: 147, min_zn: 3.1, min_ca: 54,  min_k: 362 },
+    pao_frances:     { vit_a: 0,   vit_b1: 0.14, vit_b2: 0.08, vit_b3: 1.5,  vit_b6: 0.04, vit_b9: 95,  vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 0.2,  vit_k: 1.5,  min_fe: 1.0, min_mg: 22,  min_zn: 0.7, min_ca: 20,  min_k: 120 },
+    pao_forma_int:   { vit_a: 0,   vit_b1: 0.35, vit_b2: 0.15, vit_b3: 4.0,  vit_b6: 0.21, vit_b9: 50,  vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 1.3,  vit_k: 7.8,  min_fe: 2.4, min_mg: 75,  min_zn: 1.6, min_ca: 85,  min_k: 230 },
+    go_1:            { vit_a: 0,   vit_b1: 0,    vit_b2: 0,    vit_b3: 0,    vit_b6: 0,    vit_b9: 0,   vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 14.3, vit_k: 60.2, min_fe: 0.5, min_mg: 0,   min_zn: 0.0, min_ca: 1,   min_k: 0   },
+    go_9:            { vit_a: 0,   vit_b1: 0.15, vit_b2: 0.11, vit_b3: 13.4, vit_b6: 0.44, vit_b9: 74,  vit_b12: 0,   vit_c: 0,  vit_d: 0,   vit_e: 9.0,  vit_k: 0.6,  min_fe: 1.9, min_mg: 154, min_zn: 2.9, min_ca: 43,  min_k: 649 },
+    hv_281:          { vit_a: 31,  vit_b1: 0.06, vit_b2: 0.12, vit_b3: 0.6,  vit_b6: 0.18, vit_b9: 65,  vit_b12: 0,   vit_c: 65, vit_d: 0,   vit_e: 0.78, vit_k: 102,  min_fe: 0.7, min_mg: 21,  min_zn: 0.4, min_ca: 40,  min_k: 293 },
+    hv_285:          { vit_a: 2,   vit_b1: 0.03, vit_b2: 0.04, vit_b3: 0.3,  vit_b6: 0.07, vit_b9: 80,  vit_b12: 0,   vit_c: 4,  vit_d: 0,   vit_e: 0.04, vit_k: 0.2,  min_fe: 0.8, min_mg: 23,  min_zn: 0.3, min_ca: 16,  min_k: 305 },
+    hv_283:          { vit_a: 835, vit_b1: 0.07, vit_b2: 0.06, vit_b3: 1.0,  vit_b6: 0.14, vit_b9: 19,  vit_b12: 0,   vit_c: 6,  vit_d: 0,   vit_e: 0.66, vit_k: 13.2, min_fe: 0.3, min_mg: 12,  min_zn: 0.2, min_ca: 33,  min_k: 320 },
+    batata_doce:     { vit_a: 709, vit_b1: 0.08, vit_b2: 0.06, vit_b3: 0.6,  vit_b6: 0.21, vit_b9: 11,  vit_b12: 0,   vit_c: 13, vit_d: 0,   vit_e: 0.26, vit_k: 1.8,  min_fe: 0.7, min_mg: 27,  min_zn: 0.3, min_ca: 30,  min_k: 475 },
+    mandioca:        { vit_a: 1,   vit_b1: 0.04, vit_b2: 0.03, vit_b3: 0.6,  vit_b6: 0.08, vit_b9: 22,  vit_b12: 0,   vit_c: 15, vit_d: 0,   vit_e: 0.15, vit_k: 1.5,  min_fe: 0.2, min_mg: 21,  min_zn: 0.3, min_ca: 19,  min_k: 271 },
+    co_41:           { vit_a: 15,  vit_b1: 0.23, vit_b2: 0.38, vit_b3: 8.5,  vit_b6: 0.80, vit_b9: 26,  vit_b12: 3.2, vit_c: 0,  vit_d: 11.0,vit_e: 1.1,  vit_k: 0.1,  min_fe: 0.8, min_mg: 30,  min_zn: 0.6, min_ca: 15,  min_k: 384 },
+    whey:            { vit_a: 0,   vit_b1: 0.1,  vit_b2: 0.4,  vit_b3: 0.5,  vit_b6: 0.2,  vit_b9: 10,  vit_b12: 1.5, vit_c: 0,  vit_d: 0,   vit_e: 0,    vit_k: 0,    min_fe: 0.2, min_mg: 40,  min_zn: 0.5, min_ca: 120, min_k: 150 }
   };
 
   let vitaminViewMode = 'ingested'; // 'ingested' | 'base'
 
   function getFoodVitamins100g(foodId) {
     const resolvedId = FOOD_ID_ALIASES[foodId] || foodId;
-    if (FOOD_VITAMIN_PER_100G[resolvedId]) return FOOD_VITAMIN_PER_100G[resolvedId];
-    if (FOOD_VITAMIN_PER_100G[foodId]) return FOOD_VITAMIN_PER_100G[foodId];
-    // Estimativa conservadora por categoria caso seja um derivado da tabela
     const f = getFood(foodId);
-    if (!f) return {};
-    if (f.cat === 'carnes_ovos') return { vit_b3: 6.0, vit_b6: 0.35, vit_b12: 1.4 };
-    if (f.cat === 'laticinios')  return { vit_a: 50, vit_b2: 0.2, vit_b12: 0.7 };
-    if (f.cat === 'leguminosas') return { vit_b1: 0.14, vit_b9: 110 };
-    if (f.cat === 'frutas')      return { vit_c: 18, vit_b6: 0.1, vit_b9: 15 };
-    if (f.cat === 'gorduras_oleaginosas') return { vit_e: 6.5, vit_k: 12 };
-    if (f.cat === 'paes_massas') return { vit_b1: 0.15, vit_b9: 45 };
-    return {};
+    const customMicros = (f && f.micronutrients && typeof f.micronutrients === 'object') ? f.micronutrients : {};
+    const baseMicros = FOOD_VITAMIN_PER_100G[resolvedId] || FOOD_VITAMIN_PER_100G[foodId] || null;
+
+    if (baseMicros) {
+      return { ...baseMicros, ...customMicros };
+    }
+
+    // Estimativa conservadora por categoria caso seja um derivado da tabela
+    let catMicros = {};
+    if (!f) return customMicros;
+    if (f.cat === 'carnes_ovos') catMicros = { vit_b3: 6.0, vit_b6: 0.35, vit_b12: 1.4, min_fe: 1.6, min_mg: 25, min_zn: 2.2, min_ca: 15, min_k: 310 };
+    else if (f.cat === 'laticinios')  catMicros = { vit_a: 50, vit_b2: 0.2, vit_b12: 0.7, min_fe: 0.2, min_mg: 18, min_zn: 1.5, min_ca: 220, min_k: 140 };
+    else if (f.cat === 'leguminosas') catMicros = { vit_b1: 0.14, vit_b9: 110, min_fe: 1.6, min_mg: 45, min_zn: 1.0, min_ca: 30, min_k: 320 };
+    else if (f.cat === 'frutas')      catMicros = { vit_c: 18, vit_b6: 0.1, vit_b9: 15, min_fe: 0.3, min_mg: 18, min_zn: 0.2, min_ca: 20, min_k: 240 };
+    else if (f.cat === 'gorduras_oleaginosas') catMicros = { vit_e: 6.5, vit_k: 12, min_fe: 1.2, min_mg: 90, min_zn: 1.8, min_ca: 35, min_k: 350 };
+    else if (f.cat === 'paes_massas') catMicros = { vit_b1: 0.15, vit_b9: 45, min_fe: 1.2, min_mg: 35, min_zn: 0.9, min_ca: 35, min_k: 150 };
+    return { ...catMicros, ...customMicros };
   }
 
-  function getProfileVitaminCatalog(profile) {
-    const isFemale = (appData.activeProfile === 'andreza');
+  function getHiddenVitaminIds() {
+    return Array.isArray(appData.hiddenVitaminIds) ? appData.hiddenVitaminIds : [];
+  }
+
+  function getVitaminOverridesMap() {
+    return (appData && appData.vitaminOverrides && typeof appData.vitaminOverrides === 'object')
+      ? appData.vitaminOverrides
+      : {};
+  }
+
+  function getProfileVitaminCatalog(profile, includeHidden = false) {
+    const isFemale = (getProfileSex(profile) === 'female');
     const customVits = Array.isArray(appData.customVitamins) ? appData.customVitamins : [];
     const rdaOverrides = (profile && profile.vitaminGoals) ? profile.vitaminGoals : {};
+    const hiddenSet = new Set(getHiddenVitaminIds());
+    const vitOverrides = getVitaminOverridesMap();
 
-    return [...DEFAULT_VITAMIN_CATALOG, ...customVits].map(v => {
+    const mergedDefaults = DEFAULT_VITAMIN_CATALOG
+      .filter(v => includeHidden || !hiddenSet.has(v.id))
+      .map(v => ({
+        ...v,
+        ...(vitOverrides[v.id] || {}),
+        isCustom: false,
+        isHidden: hiddenSet.has(v.id)
+      }));
+
+    const mergedCustoms = customVits
+      .filter(v => includeHidden || !hiddenSet.has(v.id))
+      .map(v => ({
+        ...v,
+        ...(vitOverrides[v.id] || {}),
+        isCustom: true,
+        isHidden: hiddenSet.has(v.id)
+      }));
+
+    return [...mergedDefaults, ...mergedCustoms].map(v => {
       const defaultTarget = isFemale ? (v.rdaFemale || v.rdaMale) : v.rdaMale;
       const target = (rdaOverrides[v.id] !== undefined && rdaOverrides[v.id] > 0)
         ? Number(rdaOverrides[v.id])
@@ -9539,11 +9698,15 @@
       return `
         <div class="vit-bar-row">
           <div class="vit-row-top">
-            <div class="vit-name-group">
-              <span>${v.name}</span>
+            <div class="vit-name-group" style="min-width: 0;">
+              <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${v.name}</span>
               <span class="vit-pct-badge ${badgeCls}">${pct}%</span>
             </div>
-            <span class="macro-numbers">${valStr} / ${targetStr} ${v.unit}</span>
+            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+              <span class="macro-numbers">${valStr} / ${targetStr} ${v.unit}</span>
+              <button type="button" class="taco-mini-btn" style="padding:3px 6px; font-size:11px;" onclick="openEditSingleVitModal('${v.id}')" title="Editar vitamina/mineral">✏️</button>
+              <button type="button" class="btn-danger-ghost" style="padding:3px 6px; font-size:11px;" onclick="deleteOrHideVitamin('${v.id}')" title="Excluir vitamina/mineral">🗑</button>
+            </div>
           </div>
           <div class="progress-track">
             <div class="progress-fill" style="width: ${barWidth}%; background: ${v.color || 'var(--primary)'};"></div>
@@ -9659,16 +9822,128 @@
     renderVitaminsView();
   }
 
+
+  function openEditSingleVitModal(vitId) {
+    const profile = appData.profiles[appData.activeProfile];
+    const catalog = getProfileVitaminCatalog(profile, true);
+    const v = catalog.find(item => item.id === vitId);
+    if (!v) return;
+
+    document.getElementById('evit-id').value = v.id;
+    document.getElementById('evit-name').value = v.name;
+    document.getElementById('evit-unit').value = v.unit || 'mg';
+    document.getElementById('evit-target').value = v.target;
+    document.getElementById('evit-sources').value = v.sourcesHint || '';
+    document.getElementById('edit-single-vit-modal').classList.add('open');
+  }
+
+  function saveSingleVitaminEdit() {
+    const vitId = document.getElementById('evit-id').value;
+    const name = document.getElementById('evit-name').value.trim();
+    const unit = document.getElementById('evit-unit').value;
+    const target = Number(document.getElementById('evit-target').value) || 0;
+    const sourcesHint = document.getElementById('evit-sources').value.trim();
+
+    if (!vitId || !name || target <= 0) {
+      alert('Informe um nome válido e uma meta diária maior que zero.');
+      return;
+    }
+
+    const customIdx = (appData.customVitamins || []).findIndex(v => v.id === vitId);
+    if (customIdx !== -1) {
+      appData.customVitamins[customIdx] = {
+        ...appData.customVitamins[customIdx],
+        name,
+        unit,
+        rdaMale: target,
+        rdaFemale: target,
+        sourcesHint
+      };
+    } else {
+      if (!appData.vitaminOverrides || typeof appData.vitaminOverrides !== 'object') {
+        appData.vitaminOverrides = {};
+      }
+      appData.vitaminOverrides[vitId] = {
+        ...(appData.vitaminOverrides[vitId] || {}),
+        name,
+        unit,
+        sourcesHint
+      };
+    }
+
+    const profile = appData.profiles[appData.activeProfile];
+    if (!profile.vitaminGoals) profile.vitaminGoals = {};
+    profile.vitaminGoals[vitId] = target;
+
+    saveAppData();
+    closeModal('edit-single-vit-modal');
+    renderVitaminsView();
+  }
+
+  function deleteOrHideVitamin(vitId) {
+    const profile = appData.profiles[appData.activeProfile];
+    const catalog = getProfileVitaminCatalog(profile, true);
+    const v = catalog.find(item => item.id === vitId);
+    if (!v) return;
+
+    const isCustomVit = (appData.customVitamins || []).some(item => item.id === vitId);
+    if (isCustomVit) {
+      if (!confirm(`Excluir permanentemente "${v.name}" do controle de vitaminas?`)) return;
+      appData.customVitamins = appData.customVitamins.filter(item => item.id !== vitId);
+    } else {
+      if (!confirm(`Remover "${v.name}" do painel de vitaminas? Você pode restaurar depois em "+ Vitamina / Metas".`)) return;
+      if (!Array.isArray(appData.hiddenVitaminIds)) appData.hiddenVitaminIds = [];
+      if (!appData.hiddenVitaminIds.includes(vitId)) {
+        appData.hiddenVitaminIds.push(vitId);
+      }
+    }
+
+    saveAppData();
+    renderVitaminsView();
+  }
+
+  function deleteFromEditSingleVitModal() {
+    const vitId = document.getElementById('evit-id').value;
+    closeModal('edit-single-vit-modal');
+    if (vitId) deleteOrHideVitamin(vitId);
+  }
+
+  function restoreHiddenVitamin(vitId) {
+    if (!Array.isArray(appData.hiddenVitaminIds)) return;
+    appData.hiddenVitaminIds = appData.hiddenVitaminIds.filter(id => id !== vitId);
+    saveAppData();
+    openVitConfigModal();
+    renderVitaminsView();
+  }
+
   function openVitConfigModal() {
     const profile = appData.profiles[appData.activeProfile];
-    const catalog = getProfileVitaminCatalog(profile);
+    const activeCatalog = getProfileVitaminCatalog(profile, false);
+    const fullCatalog = getProfileVitaminCatalog(profile, true);
+    const hiddenItems = fullCatalog.filter(v => v.isHidden);
+
     const listDiv = document.getElementById('vit-catalog-list');
-    listDiv.innerHTML = catalog.map(v => `
+    let html = activeCatalog.map(v => `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; background:var(--surface-elevated); border-radius:10px; border:1px solid var(--border);">
-        <div style="font-size: 12.5px; font-weight: 600;">${v.name} <span style="color:var(--text-muted); font-weight:400;">(${v.unit})</span></div>
-        <input type="number" step="0.1" class="form-input" data-vit-goal-id="${v.id}" value="${v.target}" style="width: 95px; padding: 6px 8px; font-size: 13px; text-align:right;">
+        <div style="font-size: 12.5px; font-weight: 600; flex:1; min-width:0;">${v.name} <span style="color:var(--text-muted); font-weight:400;">(${v.unit})</span></div>
+        <input type="number" step="0.1" class="form-input" data-vit-goal-id="${v.id}" value="${v.target}" style="width: 82px; padding: 6px 8px; font-size: 13px; text-align:right;">
+        <button type="button" class="taco-mini-btn" onclick="closeModal('vit-config-modal'); openEditSingleVitModal('${v.id}')" title="Editar">✏️</button>
+        <button type="button" class="btn-danger-ghost" style="padding: 5px 8px; font-size: 11px;" onclick="deleteOrHideVitamin('${v.id}'); openVitConfigModal();" title="Excluir">🗑</button>
       </div>
     `).join('');
+
+    if (hiddenItems.length > 0) {
+      html += `
+        <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);">
+          <div style="font-size: 11.5px; color: var(--text-muted); font-weight: 600; margin-bottom: 6px;">🙈 Nutrientes removidos (toque para restaurar):</div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            ${hiddenItems.map(h => `<button type="button" class="taco-mini-btn" onclick="restoreHiddenVitamin('${h.id}')">↩ ${h.name}</button>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    listDiv.innerHTML = html;
     document.getElementById('vit-config-modal').classList.add('open');
   }
 
